@@ -339,13 +339,12 @@ function renderProjects(filter = "All") {
           <div class="project-overlay-content">
             <h3 class="project-overlay-title">${item.title}</h3>
             <p class="project-overlay-desc">${item.description}</p>
-            <span class="project-overlay-year">${item.year}</span>
           </div>
         </div>
       </div>
       <div class="project-info">
         <h3 class="project-title">${item.title}</h3>
-        <p class="project-meta">${item.category} • ${item.year}</p>
+        <p class="project-meta">${item.category}</p>
       </div>
     `;
 
@@ -373,7 +372,7 @@ filterButtons.forEach(btn => {
  */
 function openModal(item) {
   modalTitle.textContent = item.title;
-  modalBadge.textContent = `${item.category} • ${item.year}`;
+  modalBadge.textContent = item.category;
   modalDescription.textContent = item.description;
 
   modalMediaContainer.innerHTML = "";
