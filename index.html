@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dilim Ogakwu | 3D Artist, Motion Designer & Creative Technologist</title>
+  <meta name="description" content="Portfolio of Dilim Ogakwu - Crafting bold graphics, animated motion, 3D worlds, and intuitive interfaces." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header id="navbar" class="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="nav-logo">Dilim Ogakwu</a>
+      
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#portfolio" class="nav-link">Portfolio</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#contact" class="btn btn-outline nav-cta">Let's Talk</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+          <svg class="icon-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Mobile Dropdown Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#home" class="mobile-nav-link">Home</a>
+      <a href="#portfolio" class="mobile-nav-link">Portfolio</a>
+      <a href="#about" class="mobile-nav-link">About</a>
+      <a href="#contact" class="mobile-nav-link">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span> Available for Commissions & Collaborations
+          </div>
+          <h1 class="hero-title">
+            Dilim <span class="hero-title-accent">Ogakwu</span>
+          </h1>
+          <p class="hero-subtitle">
+            Crafting bold graphics, animated motion, 3D worlds, and intuitive interfaces—with a dash of game and software magic to bring ideas to life. Let’s build something unforgettable.
+          </p>
+          <div class="hero-actions">
+            <a href="#portfolio" class="btn btn-primary">
+              <span>View Portfolio</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-outline">Get In Touch</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="portrait-wrapper">
+            <img 
+              src="assets/images/IMG_0276.jpg" 
+              alt="Dilim Ogakwu - Artist Portrait" 
+              class="portrait-img" 
+            />
+            <div class="accent-blob blob-yellow"></div>
+            <div class="accent-blob blob-blue"></div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#portfolio" class="scroll-down-indicator" aria-label="Scroll down to portfolio">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14"></path>
+          <path d="m19 12-7 7-7-7"></path>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="portfolio-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Portfolio</h2>
+          <p class="section-subtitle">A curated selection of my recent works, spanning various mediums and themes</p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="All">All</button>
+          <button class="filter-btn" data-filter="3D">3D</button>
+          <button class="filter-btn" data-filter="Digital Art">Digital Art</button>
+          <button class="filter-btn" data-filter="Motion Graphics">Motion Graphics</button>
+          <button class="filter-btn" data-filter="Graphic Design">Graphic Design</button>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="projects-grid" id="projectsGrid">
+          <!-- Rendered dynamically via script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container about-container">
+        <div class="about-content">
+          <div class="badge-pill">Creative Profile</div>
+          <h2 class="section-title text-left">About Dilim</h2>
+          <div class="about-paragraphs">
+            <p>
+              I’m a multidisciplinary creator who brings ideas to life across both digital and interactive platforms. From striking graphic design and animated motion graphics to detailed 3D modeling and immersive UI/UX experiences, my work bridges art and technology. I’m equally at home sculpting environments in Blender, crafting photoreal composites in Photoshop, animating dynamic sequences in After Effects, or building real-time experiences and game prototypes in Unreal Engine.
+            </p>
+            <p>
+              Whether I’m refining a user interface for intuitive interaction, developing a software tool that empowers creatives, or prototyping a game that blends storytelling with playful mechanics, my goal is always the same: to create engaging, meaningful experiences that resonate with people. I draw inspiration from the way technology can amplify human connection.
+            </p>
+          </div>
+
+          <!-- Skills & Tools Tag Cloud -->
+          <div class="skills-group">
+            <span class="skill-tag">3D Modeling & Animation</span>
+            <span class="skill-tag">Motion Graphics</span>
+            <span class="skill-tag">Blender</span>
+            <span class="skill-tag">After Effects</span>
+            <span class="skill-tag">Unreal Engine</span>
+            <span class="skill-tag">UI/UX Design</span>
+            <span class="skill-tag">Photoshop</span>
+            <span class="skill-tag">Digital Compositing</span>
+          </div>
+        </div>
+
+        <div class="about-visual">
+          <div class="about-portrait-wrapper">
+            <img 
+              src="assets/images/20231230_221952.jpg" 
+              alt="Dilim Ogakwu" 
+              class="about-portrait-img"
+            />
+            <div class="accent-blob blob-pink"></div>
+            <div class="accent-blob blob-green"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Get In Touch</h2>
+          <p class="section-subtitle">Interested in commissioning a piece, collaborating, or just want to say hello? I'd love to hear from you.</p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Contact Form -->
+          <div class="contact-card">
+            <h3 class="contact-card-title">Send a Message</h3>
+            <form id="contactForm" class="contact-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="name" class="form-label">Your Name</label>
+                  <input type="text" id="name" name="name" class="form-input" placeholder="Your Name" required />
+                </div>
+                <div class="form-group">
+                  <label for="email" class="form-label">Your Email</label>
+                  <input type="email" id="email" name="email" class="form-input" placeholder="Your Email" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="subject" class="form-label">Subject</label>
+                <input type="text" id="subject" name="subject" class="form-input" placeholder="Subject" required />
+              </div>
+
+              <div class="form-group">
+                <label for="message" class="form-label">Your Message</label>
+                <textarea id="message" name="message" class="form-input form-textarea" rows="5" placeholder="Tell me about your project or inquiry..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <span>Send Message</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Contact Details -->
+          <div class="contact-info-wrapper">
+            <div class="info-block">
+              <h3 class="info-title">Contact Information</h3>
+              <a href="mailto:dilim.ogakwu@gmail.com" class="info-item">
+                <div class="info-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="info-label">Email</div>
+                  <div class="info-val">dilim.ogakwu@gmail.com</div>
+                </div>
+              </a>
+            </div>
+
+            <div class="info-block">
+              <h3 class="info-title">Follow My Work</h3>
+              <div class="social-links">
+                <a href="https://www.instagram.com/dlmlabs/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                  <span>@dlmlabs</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="work-availability-box">
+              <div class="availability-status">
+                <span class="status-indicator"></span>
+                <strong>Currently Open for Projects</strong>
+              </div>
+              <p class="availability-text">Looking for 3D renders, video visuals, or dynamic motion identity? Reach out directly to discuss timelines and scope.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <h3 class="footer-logo">Dilim Ogakwu</h3>
+        <p class="footer-desc">Crafting bold graphics, animated motion, 3D worlds, and intuitive interfaces.</p>
+        <p class="footer-copy">© 2025 Dilim Ogakwu. All rights reserved.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#portfolio">Portfolio</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Services</h4>
+        <ul class="footer-links">
+          <li>Custom Commissions</li>
+          <li>3D Environment & Product Art</li>
+          <li>Motion Graphics & Visualizers</li>
+          <li>Interactive Design & Prototypes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container text-center">
+        <p>Designed with passion for art, technology, and creativity</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="mediaModal" class="modal" aria-hidden="true" role="dialog">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+      
+      <div class="modal-media-container" id="modalMediaContainer">
+        <!-- Injected via script.js -->
+      </div>
+      
+      <div class="modal-info">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="modalTitle">Project Title</h3>
+          <span class="modal-badge" id="modalBadge">Category • Year</span>
+        </div>
+        <p class="modal-description" id="modalDescription">Project description goes here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
