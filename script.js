@@ -37,14 +37,14 @@ const portfolioData = [
     description: "A fun Pinkpanthress inspired visualizer. Made in After Effects."
   },
   {
-    id: 21,
-    title: "Now Playing",
+    id: 20,
+    title: "Adhesus Phone Skins",
     category: "Motion Graphics",
-    year: "2026",
+    year: "2025",
     type: "video",
-    file: "Dlm2 Doomscrollers.mp4",
-    src: "assets/videos/Dlm2 Doomscrollers.mp4",
-    description: "Designed the graphics for music campaigns DOOMSCROLLERS. Made in After effects."
+    file: "Phone Spread 1080 by 1350.mp4",
+    src: "assets/videos/Phone Spread 1080 by 1350.mp4",
+    description: "Graphics for Adhesus, showcasing their light and dark Phone skins. Made with Photoshop and Blender."
   },
   {
     id: 22,
@@ -88,14 +88,14 @@ const portfolioData = [
     description: "A sleek logo animation for El Padrino. Made in After Effects."
   },
   {
-    id: 20,
-    title: "Adhesus Phone Skins",
+    id: 21,
+    title: "Now Playing",
     category: "Motion Graphics",
-    year: "2025",
+    year: "2026",
     type: "video",
-    file: "Phone Spread 1080 by 1350.mp4",
-    src: "assets/videos/Phone Spread 1080 by 1350.mp4",
-    description: "Graphics for Adhesus, showcasing their light and dark Phone skins. Made with Photoshop and Blender."
+    file: "Dlm2 Doomscrollers.mp4",
+    src: "assets/videos/Dlm2 Doomscrollers.mp4",
+    description: "Designed the graphics for music campaigns DOOMSCROLLERS. Made in After effects."
   },
   {
     id: 2,
