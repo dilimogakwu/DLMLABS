@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ART — DLM! LABS | 3D Animation, Motion Graphics & Visual Experiments</title>
+  <meta name="description" content="Art & Design division of DLM! LABS. 3D modeling, motion graphics, stage visual direction, character design, and commercial animations." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header id="navbar" class="navbar">
+    <div class="container nav-container">
+      <div class="nav-brand">
+        <a href="index.html" class="nav-logo" aria-label="DLM! LABS Home">
+          <img src="assets/images/DLMLABSLogo.png" alt="DLM! LABS Logo" class="nav-logo-icon" />
+        </a>
+      </div>
+      
+      <nav class="nav-links" id="navLinks">
+        <a href="music.html" class="nav-link">Music</a>
+        <a href="tech.html" class="nav-link">Tech</a>
+        <a href="art.html" class="nav-link active">Art</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+          <svg class="icon-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Mobile Dropdown Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html" class="mobile-nav-link">Studio Hub</a>
+      <a href="music.html" class="mobile-nav-link">Music</a>
+      <a href="tech.html" class="mobile-nav-link">Tech</a>
+      <a href="art.html" class="mobile-nav-link active">Art</a>
+      <a href="about.html" class="mobile-nav-link">About</a>
+      <a href="contact.html" class="mobile-nav-link">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Art Hero Section -->
+    <section class="art-hero">
+      <div class="container">
+        <div class="art-hero-media-wrapper animate-load delay-1">
+          <video 
+            src="assets/videos/DOOMSCROLLERS AD 60fps.mp4" 
+            class="art-hero-video" 
+            autoplay 
+            muted 
+            loop 
+            playsinline 
+            preload="metadata"
+          ></video>
+        </div>
+
+        <div class="art-hero-content animate-load delay-2">
+          <div class="badge-pill badge-art">Discipline 03 // Visual Culture</div>
+          <h1 class="art-hero-title">3D, Motion & Visual Systems</h1>
+          <p class="hero-subtitle" style="margin-left: 0; max-width: 760px;">
+            Sculpting 3D worlds, dynamic motion graphic sequences, character animation, concert stage visuals, and brand identities.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Art Portfolio Section -->
+    <section class="portfolio-section" style="padding-top: 2rem;">
+      <div class="container">
+        <!-- Filter Buttons -->
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="All">All Works</button>
+          <button class="filter-btn" data-filter="3D">3D Worlds</button>
+          <button class="filter-btn" data-filter="Motion Graphics">Motion Graphics</button>
+          <button class="filter-btn" data-filter="Graphic Design">Graphic Design</button>
+          <button class="filter-btn" data-filter="Digital Art">Digital Art</button>
+        </div>
+
+        <!-- Projects Grid (Dynamically Populated by script.js) -->
+        <div class="projects-grid" id="projectsGrid">
+          <!-- Rendered via script.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reusable Modal Dialog -->
+  <div id="mediaModal" class="modal" aria-hidden="true" role="dialog">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog">&times;</button>
+      <div class="modal-media-container" id="modalMediaContainer"></div>
+      <div class="modal-info">
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="modalTitle">Project Title</h3>
+          <span class="modal-badge" id="modalBadge">Category</span>
+        </div>
+        <p class="modal-description" id="modalDescription">Project description goes here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>
+        <div class="footer-logo">DLM<span style="color:#ef4444;">!</span> LABS</div>
+        <p class="footer-desc">Independent multidisciplinary creative studio operating across Music, Technology, and Visual Culture.</p>
+        <p class="footer-desc" style="font-size:0.85rem; color:#64748b;">Directed by Dilim Ogakwu</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Disciplines</h4>
+        <ul class="footer-links">
+          <li><a href="music.html">Music & DJing</a></li>
+          <li><a href="tech.html">Games & Software</a></li>
+          <li><a href="art.html">3D & Motion Art</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Studio</h4>
+        <ul class="footer-links">
+          <li><a href="about.html">About & Manifesto</a></li>
+          <li><a href="contact.html">Connect & Bookings</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Art Commissions</h4>
+        <p class="footer-desc" style="font-size:0.88rem;">Open for 3D commercial animation, stage visuals, album art, and creative direction.</p>
+        <a href="contact.html" class="btn btn-outline btn-sm" style="border-color:rgba(255,255,255,0.2); color:#ffffff;">Request Commission</a>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div>&copy; 2026 DLM! LABS. All rights reserved.</div>
+      <div>Music × Technology × Art</div>
+    </div>
+  </footer>
+
+  <!-- Floating Anchored Contact Button -->
+  <a href="contact.html" class="floating-contact-btn" aria-label="Contact DLM! LABS">
+    <img src="assets/images/Contact Button.png" alt="Contact" class="btn-img-normal" />
+    <img src="assets/images/Contact Button Pressed 2.png" alt="Contact Pressed" class="btn-img-pressed" />
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>
