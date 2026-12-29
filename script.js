@@ -7,6 +7,16 @@
 // Complete Portfolio Projects Dataset - Loaded directly from local assets
 const portfolioData = [
   {
+    id: 27,
+    title: "DOOMSCROLLERS Skate Ad",
+    category: "3D",
+    year: "2026",
+    type: "video",
+    file: "DLM Skate Ad.mp4",
+    src: "assets/videos/DLM Skate Ad.mp4",
+    description: "A 3D animated skatepark ad for the DOOMSCROLLERS rhythm game."
+  },
+  {
     id: 1,
     title: "Fittrack Ad",
     category: "3D",
