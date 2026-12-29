@@ -62,9 +62,9 @@ const portfolioData = [
     category: "3D",
     year: "2026",
     type: "video",
-    file: "DanceFloor.mp4",
-    src: "assets/videos/DanceFloor.mp4",
-    description: "Level design made in Blender and After Effects."
+    file: "DanceFloor BTS.mp4",
+    src: "assets/videos/DanceFloor BTS.mp4",
+    description: "Level design made in Blender and After Effects. Shown from wireframe and clay through render and compositing to the final loop."
   },
 
   {
@@ -392,6 +392,7 @@ function openModal(item) {
     video.src = item.src;
     video.controls = true;
     video.autoplay = true;
+    video.loop = true;
     video.playsInline = true;
     video.style.width = "100%";
     video.style.maxHeight = "70vh";
