@@ -146,11 +146,17 @@ export const poses: Record<string, PoseFn> = {
 };
 
 type Joint = { bone: THREE.Bone; parent: THREE.Object3D; q: THREE.Quaternion; qp: THREE.Quaternion; p: THREE.Vector3 };
-const NAMES = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "LeftHandIndex1", "LeftHandIndex2", "LeftHandIndex3", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightHandIndex1", "RightHandIndex2", "RightHandIndex3", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"] as const;
+const NAMES = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "LeftHandIndex1", "LeftHandIndex2", "LeftHandIndex3", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightHandIndex1", "RightHandIndex2", "RightHandIndex3", "RightHandThumb1", "RightHandThumb2", "RightHandThumb3", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"] as const;
 type Name = (typeof NAMES)[number];
 
 const v = (a: V3) => new THREE.Vector3(a[0], a[1], a[2]);
 const eul = (a: V3, k = 1) => new THREE.Quaternion().setFromEuler(new THREE.Euler(a[0] * k, a[1] * k, a[2] * k, "YXZ"));
+
+/** How the right hand closes on a handle, in the hand's rest frame: -x fingers, -y palm, +z thumb. */
+export const HANDLE = {
+  axis: [-0.38, -0.12, 0.92] as V3, at: [-0.062, -0.026, 0.004] as V3,
+  fingers: [0.75, 1.25, 1.05] as V3, thumb: [[0.5, 0.5, 0.35], [0, 0.35, 0.3], [0, 0.35, 0.3]] as [V3, V3, V3],
+};
 
 export class DlmRig {
   private j = {} as Record<Name, Joint>;
@@ -240,6 +246,20 @@ export class DlmRig {
   }
   /** Finish a spin without unwinding it. */
   unwind() { this.cur.spin -= Math.round(this.cur.spin / (PI * 2)) * PI * 2; }
+  /**
+   * Close the right hand around a handle and turn it so the handle points along `dir` (model space).
+   * Call after apply(). `out` receives the middle of the grip.
+   */
+  hold(dir: THREE.Vector3, out: THREE.Vector3) {
+    const fore = this.W.RightForeArm;
+    // In the rest pose the hand points along -x with the thumb towards +z, so a handle lies across the palm.
+    const axis = v(HANDLE.axis).normalize().applyQuaternion(fore);
+    this.set("RightHand", fore, new THREE.Quaternion().setFromUnitVectors(axis, dir).multiply(fore));
+    const [a, b, c] = HANDLE.fingers, th = HANDLE.thumb;
+    this.fk("RightHandIndex1", "RightHand", eul([0, 0, a])); this.fk("RightHandIndex2", "RightHandIndex1", eul([0, 0, b])); this.fk("RightHandIndex3", "RightHandIndex2", eul([0, 0, c]));
+    this.fk("RightHandThumb1", "RightHand", eul(th[0])); this.fk("RightHandThumb2", "RightHandThumb1", eul(th[1])); this.fk("RightHandThumb3", "RightHandThumb2", eul(th[2]));
+    return out.copy(v(HANDLE.at).applyQuaternion(this.W.RightHand)).add(this.P.RightHand);
+  }
   wrist(side: "Left" | "Right", out: THREE.Vector3) { return out.copy(this.P[`${side}Hand`]); }
   forearm(side: "Left" | "Right") { return this.W[`${side}ForeArm`]; }
 }

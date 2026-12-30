@@ -66,44 +66,15 @@ function Desk() {
 }
 
 /* -------------------------------------------------------------------- design */
-/* A stylised Mona Lisa in five layers, each laid down with the brush strokes that follow it. Drawn on a 256 x 320 sheet. */
-type G = CanvasRenderingContext2D;
+/* Leonardo's Mona Lisa (public domain, via Wikimedia Commons), revealed by the strokes that paint it. Stroke paths are on a 256 x 320 sheet. */
 type XY = [number, number];
-const shape = (g: G, fill: string | CanvasGradient, d: string) => { g.fillStyle = fill; g.fill(new Path2D(d)); };
-const pen = (g: G, c: string, w: number, d: string) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(d)); };
-const fade = (g: G, y0: number, y1: number, ...c: string[]) => { const l = g.createLinearGradient(0, y0, 0, y1); c.forEach((s, i) => l.addColorStop(i / (c.length - 1), s)); return l; };
 /** Back-and-forth rows that cover the sheet without gaps. */
 const rows = (x0: number, x1: number, y0: number, y1: number, n: number): XY[] => Array.from({ length: n }, (_, i) => { const y = y0 + ((y1 - y0) * i) / (n - 1); return (i % 2 ? [[x1, y], [x0, y]] : [[x0, y], [x1, y]]) as XY[]; }).flat();
-const LAYERS: { w: number; path: XY[]; draw: (g: G) => void }[] = [
-  { w: 50, path: rows(6, 250, 18, 304, 8), draw: (g) => {
-    shape(g, fade(g, 0, 170, "#86a596", "#b9bd8c", "#dcc27c"), "M0 0H256V320H0Z");
-    shape(g, "#7f9c93", "M0 78L16 58L30 74L46 44L62 70L78 60L98 92V130H0ZM158 88L178 60L192 74L210 46L228 66L242 54L256 70V130H158Z");
-    shape(g, "#5f8079", "M0 104L22 90L50 108L84 98V150H0ZM168 104L196 88L222 102L256 86V150H168Z");
-    shape(g, "#a9b98f", "M0 128Q40 116 90 132V170H0ZM166 124Q210 112 256 122V160H166Z");
-    shape(g, "#8a7a45", "M0 150Q46 138 96 158V262H0ZM160 146Q206 134 256 150V262H160Z");
-    pen(g, "#d8b36a", 8, "M2 214Q50 200 40 184T62 158Q74 148 58 140"); pen(g, "#6f9a98", 6, "M256 132Q222 136 212 146T186 160");
-    pen(g, "#6b5a34", 4, "M196 168Q210 154 224 168Q238 154 252 168"); shape(g, "#5b4422", "M0 236H256V320H0Z"); shape(g, "#77592c", "M0 236H256V243H0Z");
-  } },
-  { w: 34, path: [[126, 40], [92, 62], [160, 60], [84, 96], [170, 96], [80, 134], [174, 136], [82, 166], [172, 168], [126, 150]], draw: (g) => shape(g, fade(g, 36, 180, "#2b190e", "#3d2413", "#24150c"), "M126 38C90 38 80 70 80 100C80 132 70 150 72 178L98 184L156 184L182 178C184 150 173 132 173 100C173 70 162 38 126 38Z") },
-  { w: 44, path: [[92, 172], [166, 172], [62, 202], [194, 204], [44, 238], [212, 240], [36, 276], [220, 278], [40, 306], [218, 308]], draw: (g) => {
-    shape(g, fade(g, 160, 320, "#3b3a22", "#2a2817", "#1b1a10"), "M96 164C66 176 44 196 36 238C28 278 26 300 28 320H228C230 296 226 268 218 236C208 196 188 176 158 164Z");
-    shape(g, "#8a5f24", "M40 232C30 262 26 292 32 312L92 306L84 268ZM216 232C226 262 230 292 224 312L166 306L176 268Z");
-    for (let i = 0; i < 5; i++) { pen(g, "#b98838", 2.4, `M${42 + i * 9} ${250 + i * 4}Q${38 + i * 10} 280 ${44 + i * 10} 308`); pen(g, "#b98838", 2.4, `M${214 - i * 9} ${250 + i * 4}Q${218 - i * 10} 280 ${212 - i * 10} 308`); }
-  } },
-  { w: 28, path: [[112, 62], [142, 64], [106, 84], [148, 88], [108, 108], [144, 112], [118, 128], [138, 140], [104, 166], [156, 166], [96, 182], [160, 184], [126, 202], [186, 268], [150, 262], [174, 284], [120, 276], [84, 286], [110, 298], [150, 296]], draw: (g) => {
-    shape(g, fade(g, 120, 208, "#d29a58", "#e8b870", "#dba35c"), "M110 118L108 150C96 162 88 168 86 180Q126 226 168 180C166 168 156 162 146 150L143 118Z");
-    shape(g, fade(g, 50, 132, "#efc684", "#eec07b", "#d99e58"), "M126 50C104 50 98 72 99 92C100 114 112 133 126 133C141 133 153 114 154 92C155 72 148 50 126 50Z");
-    shape(g, "#c98d4c", "M154 92C153 114 141 133 126 133C139 124 145 110 146 92Z");
-    shape(g, "#e6b46c", "M190 262C168 250 140 254 116 266L88 276C78 281 80 291 92 291L128 288C156 290 178 288 192 280Z"); shape(g, "#efc27c", "M68 280C84 270 108 274 128 280L160 284C170 287 168 296 158 297L116 303C94 306 72 302 64 296Z");
-  } },
-  { w: 20, path: [[104, 84], [120, 86], [134, 86], [150, 84], [127, 104], [114, 118], [140, 118], [98, 66], [126, 50], [156, 68], [94, 150], [126, 200], [160, 152], [172, 196], [84, 200], [96, 284], [150, 292], [160, 270]], draw: (g) => {
-    g.lineCap = "round";
-    for (const x of [113, 139]) { shape(g, "#fff3d6", `M${x - 8} 86Q${x} 79 ${x + 8} 86Q${x} 91 ${x - 8} 86Z`); g.fillStyle = "#2a1608"; g.beginPath(); g.arc(x + 1.5, 85.6, 3.3, 0, 7); g.fill(); pen(g, "#5a3315", 1.8, `M${x - 8.5} 86Q${x} 78 ${x + 8.5} 86`); pen(g, "#b67c40", 1.6, `M${x - 7} 93Q${x} 96 ${x + 7} 92`); pen(g, "#c58d4e", 2, `M${x - 9} 76Q${x} 71 ${x + 9} 76`); }
-    pen(g, "#ad7238", 2, "M130 84Q131 98 133 103Q128 108 121 104"); pen(g, "#8c4526", 2.6, "M112 116Q126 122 142 113"); pen(g, "#b5653c", 2, "M118 121Q127 125 136 120");
-    pen(g, "#1c0f07", 5, "M126 46C104 48 97 68 96 96Q92 130 86 160"); pen(g, "#1c0f07", 5, "M126 46C148 48 157 68 158 96Q162 130 168 160"); pen(g, "#6b4a2a", 1.6, "M100 58Q126 42 153 58");
-    pen(g, "#c9973f", 3, "M86 181Q126 226 168 181"); for (let i = 0; i < 8; i++) pen(g, "#5b562f", 1.8, `M${74 + i * 15} ${196 + Math.abs(i - 3.5) * -3 + 22}Q${78 + i * 14} 232 ${76 + i * 14} 252`);
-    for (let i = 0; i < 4; i++) { pen(g, "#a86f35", 1.7, `M${92 - i * 1} ${277 + i * 4}L${112 - i} ${274 + i * 4}`); pen(g, "#a86f35", 1.7, `M${136 + i * 2} ${284 + i * 4}L${160 - i} ${286 + i * 3}`); }
-  } },
+/** He paints it three times over: rough blocks of colour, then softer forms, then the finished picture. `size` is how coarse each pass is. */
+const LAYERS: { w: number; path: XY[]; size: number }[] = [
+  { w: 54, size: 11, path: rows(8, 248, 20, 304, 7) },
+  { w: 46, size: 40, path: rows(10, 246, 18, 304, 8) },
+  { w: 34, size: 0, path: [[104, 62], [140, 58], [100, 80], [144, 82], [106, 100], [138, 104], [116, 122], [150, 132], [100, 150], [158, 158], [92, 262], [150, 282], [80, 284], [170, 296], [96, 306], [40, 280], [60, 240], [180, 230], [70, 206], [200, 196], [40, 168], [226, 150], [30, 128], [70, 96], [18, 70], [70, 34], [128, 16], [200, 30], [240, 70], [190, 104], [236, 190], [224, 296]] },
 ];
 const SEG = (() => {
   const out: { l: number; a: number; b: number; p: XY; q: XY }[] = []; let at = 0;
@@ -111,19 +82,25 @@ const SEG = (() => {
   return { out, total: at };
 })();
 
-const CAN = { w: 0.5, h: 0.625, pos: new THREE.Vector3(0.42, 1.03, 0.14), yaw: -0.62, tilt: -0.1 };
+const CAN = { w: 0.5, h: 0.625, pos: new THREE.Vector3(0.43, 1.03, 0.14), yaw: -0.68, tilt: -0.1 };
 
 function useEasel(yaw: number) {
   const tex = useCanvasTexture(512, 640);
   const face = useMemo(() => { const o = new THREE.Object3D(); o.position.copy(CAN.pos); o.rotation.set(CAN.tilt, CAN.yaw, 0, "YXZ"); o.updateMatrixWorld(); return o; }, []);
-  const st = useRef({ at: SEG.total * 0.55, drawn: 0, tip: new THREE.Vector3(), k: 0 });
+  const st = useRef({ at: SEG.total * 0.72, drawn: 0, tip: new THREE.Vector3(), k: 0 });
   // Each finished layer becomes the "paint" its strokes are drawn with.
-  const paint = useMemo(() => LAYERS.map((l) => { const c = document.createElement("canvas"); c.width = 512; c.height = 640; const g = c.getContext("2d")!; g.scale(2, 2); l.draw(g); const p = g.createPattern(c, "no-repeat")!; p.setTransform(new DOMMatrix().scale(0.5)); return p; }), []);
+  const art = useLoader(THREE.TextureLoader, asset("/art/monalisa.webp")).image as HTMLImageElement;
+  const paint = useMemo(() => LAYERS.map(({ size }) => {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 640; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high";
+    // Shrinking the picture and stretching it back is a blur that works in every browser.
+    if (size) { const s = document.createElement("canvas"); s.width = size; s.height = Math.round(size * 1.25); const q = s.getContext("2d")!; q.imageSmoothingQuality = "high"; q.drawImage(art, 0, 0, s.width, s.height); g.drawImage(s, 0, 0, 512, 640); } else g.drawImage(art, 0, 0, 512, 640);
+    const p = g.createPattern(c, "no-repeat")!; p.setTransform(new DOMMatrix().scale(0.5)); return p;
+  }), [art]);
   const reset = () => { tex.g.setTransform(2, 0, 0, 2, 0, 0); tex.g.fillStyle = "#fffdf6"; tex.g.fillRect(0, 0, 256, 320); st.current.drawn = 0; };
   useMemo(reset, [tex]);
   const step = (dt: number, still: boolean) => {
     const c = st.current;
-    if (!still) c.at += Math.min(dt, 0.05) * 330;
+    if (!still) c.at += Math.min(dt, 0.05) * 400;
     if (c.at > SEG.total + 2400) { c.at = 0; reset(); }
     const { g, t } = tex; let x = 128, y = 160, on = false;
     g.lineCap = g.lineJoin = "round";
@@ -135,6 +112,8 @@ function useEasel(yaw: number) {
       g.strokeStyle = paint[e.l]; g.lineWidth = LAYERS[e.l].w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
       t.needsUpdate = true;
     }
+    // Signed off: the last stroke leaves the whole picture finished.
+    if (c.at >= SEG.total && c.drawn < SEG.total) { g.drawImage(art, 0, 0, 256, 320); t.needsUpdate = true; }
     c.drawn = c.at;
     // Brush lifts a little between strokes, then rests when the picture is done.
     c.k += ((c.at > SEG.total ? 0.1 : on ? 0.004 : 0.03) - c.k) * 0.2;
@@ -159,9 +138,9 @@ function Easel({ e, brush }: { e: ReturnType<typeof useEasel>; brush: React.RefO
         <Box ink={ink} size={[0.045, 1.05, 0.03]} position={[0, -0.5, -0.26]} rotation={[0.36, 0, 0]} color={wood} />
       </group>
       <group ref={brush}>
-        <Cyl ink={ink} r={0.009} h={0.22} position={[0, 0.03, 0]} color="#ffe600" />
-        <Cyl ink={ink} r={0.013} h={0.03} position={[0, 0.15, 0]} color="#ddd" />
-        <Cyl ink={ink} r={0.006} r2={0.015} h={0.04} position={[0, 0.18, 0]} color="#7a3b12" />
+        <Cyl ink={ink} r={0.0085} h={0.27} position={[0, 0.035, 0]} color="#ffe600" />
+        <Cyl ink={ink} r={0.013} h={0.03} position={[0, 0.185, 0]} color="#ddd" />
+        <Cyl ink={ink} r={0.006} r2={0.015} h={0.042} position={[0, 0.219, 0]} color="#7a3b12" />
       </group>
     </>
   );
@@ -180,33 +159,35 @@ function Palette({ at }: { at: React.RefObject<THREE.Group | null> }) {
 }
 
 const up = new THREE.Vector3(0, 1, 0);
-/** Fist to bristle tip, and wrist to fist. */
-const BRUSH = 0.2, FIST = 0.075;
+/** Grip to bristle tip. */
+const BRUSH = 0.24;
 
 function Painter() {
   const still = useStill();
-  const yaw = 1.0, e = useEasel(yaw);
+  const yaw = 1.2, e = useEasel(yaw);
   const brush = useRef<THREE.Group>(null), pal = useRef<THREE.Group>(null), tip = useRef(new THREE.Vector3()), dt = useRef(0.016);
-  const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3() }), []);
+  // `off` is wrist to grip, measured each frame because it turns with the hand.
+  const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3(), aim: new THREE.Vector3(0.6, -0.2, 0.75).normalize(), off: new THREE.Vector3(0.03, -0.02, 0.06) }), []);
   useTick((_, d) => { dt.current = d; }, -1);
   return (
     <>
-      <Dlm action="paint" look={0.35} still={still} rotation={[0, yaw, 0]} position={[-0.2, 0, 0]}
+      <Dlm action="paint" look={0.35} still={still} rotation={[0, yaw, 0]} position={[-0.34, 0, 0]}
         tweak={(p, _t, m) => {
           tip.current.copy(e.step(dt.current, still));
           const h = m.parent!.worldToLocal(tmp.a.copy(tip.current));
-          // Wrist, fist and brush make one straight reach from the shoulder to the paint.
-          const s = tmp.b.set(-0.15, 1.12, 0.24), dir = tmp.d.copy(s).sub(h).normalize();
-          h.addScaledVector(dir, BRUSH + FIST);
-          // If that is further than his arm, he leans his hips over so the brush never leaves his hand.
-          const far = h.distanceTo(s) - 0.36;
-          if (far > 0) { const e = s.sub(h).normalize().multiplyScalar(-far); p.hip[0] += e.x; p.hip[2] += e.z; p.hip[1] += Math.min(0, e.y); }
-          p.hR = [h.x, h.y, h.z];
+          // Work back from the paint: along the brush to the grip, then to the wrist.
+          tmp.aim.set(0.62, -0.3 + (1.05 - h.y) * 0.5, 0.72).normalize();
+          h.addScaledVector(tmp.aim, -BRUSH).sub(tmp.off);
+          // He leans in for a far stroke and back for a near one, so the arm always has room in front of his chest.
+          const s = tmp.b.set(-0.16, 1.12, 0.24), far = h.distanceTo(s) - 0.36;
+          if (far > 0) { const l = s.sub(h).normalize().multiplyScalar(-far); p.hip[0] += l.x; p.hip[2] += l.z; p.hip[1] += Math.min(0, l.y); }
+          p.hip[2] -= Math.max(0, 0.5 - h.z) * 0.8;
+          p.hR = [h.x, h.y, h.z]; p.eR = [-1, -0.45, 0.35];
           p.head[0] += (1.12 - h.y) * 0.45;
         }}
         onFrame={(rig: DlmRig, m) => {
-          // The grip is fixed in the fist; only the brush's angle follows the canvas.
-          const grip = rig.wrist("Right", tmp.a).add(tmp.d.set(-FIST, 0, 0).applyQuaternion(rig.forearm("Right")));
+          const grip = rig.hold(tmp.aim, tmp.a);
+          tmp.off.copy(grip).sub(rig.wrist("Right", tmp.d));
           m.localToWorld(grip);
           brush.current?.position.copy(grip); brush.current?.quaternion.setFromUnitVectors(up, tmp.d.copy(tip.current).sub(grip).normalize());
           if (pal.current) { m.localToWorld(rig.wrist("Left", tmp.b).add(tmp.d.set(-0.03, 0.035, 0.09))); pal.current.position.copy(tmp.b); pal.current.rotation.set(0.2, yaw, 0.1); }
@@ -273,7 +254,7 @@ export function SoftwareScene({ className }: { className?: string }) {
 }
 export function DesignScene({ className }: { className?: string }) {
   return (
-    <Stage className={className} label="DLM! painting a landscape on an easel" cam={{ from: [0.6, 2.7, 5.4], at: [0.17, 0.77, 0], fov: 20 }} focus={[0.2, 0.7, 0]} sun={[1.7, 5, 1.9]}>
+    <Stage className={className} label="DLM! painting the Mona Lisa on an easel" cam={{ from: [0.6, 2.7, 5.4], at: [0.17, 0.77, 0], fov: 20 }} focus={[0.2, 0.7, 0]} sun={[1.7, 5, 1.9]}>
       <Painter />
     </Stage>
   );
