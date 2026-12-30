@@ -265,7 +265,7 @@ function Decks() {
 export function SoftwareScene({ className }: { className?: string }) {
   const still = useStill();
   return (
-    <Stage className={className} label="DLM! coding at an old school desktop computer" cam={{ from: [0.9, 2.65, 5.4], at: [0.58, 0.66, 0], fov: 20.5 }} sun={[1.7, 5, 1.9]}>
+    <Stage className={className} label="DLM! coding at an old school desktop computer" cam={{ from: [0.9, 2.65, 5.4], at: [0.58, 0.66, 0], fov: 20.5 }} focus={[0.5, 0.6, 0]} sun={[1.7, 5, 1.9]}>
       <Dlm action="sit" look={0.3} still={still} rotation={[0, Math.PI / 2, 0]} position={[-0.02, 0, 0.04]} />
       <Desk />
     </Stage>
@@ -273,7 +273,7 @@ export function SoftwareScene({ className }: { className?: string }) {
 }
 export function DesignScene({ className }: { className?: string }) {
   return (
-    <Stage className={className} label="DLM! painting a landscape on an easel" cam={{ from: [0.6, 2.7, 5.4], at: [0.17, 0.77, 0], fov: 20 }} sun={[1.7, 5, 1.9]}>
+    <Stage className={className} label="DLM! painting a landscape on an easel" cam={{ from: [0.6, 2.7, 5.4], at: [0.17, 0.77, 0], fov: 20 }} focus={[0.2, 0.7, 0]} sun={[1.7, 5, 1.9]}>
       <Painter />
     </Stage>
   );
@@ -281,7 +281,7 @@ export function DesignScene({ className }: { className?: string }) {
 export function MusicScene({ className }: { className?: string }) {
   const still = useStill();
   return (
-    <Stage className={className} label="DLM! behind the decks with his hand up" cam={{ from: [-1.5, 2.9, 5.6], at: [0, 0.68, 0.3], fov: 21 }} sun={[1.7, 5, 1.9]}>
+    <Stage className={className} label="DLM! behind the decks with his hand up" cam={{ from: [-1.5, 2.9, 5.6], at: [0, 0.68, 0.3], fov: 21 }} focus={[0, 0.62, 0.35]} sun={[1.7, 5, 1.9]}>
       <Dlm action="dj" look={0.6} still={still} />
       <Decks />
     </Stage>

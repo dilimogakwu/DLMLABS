@@ -109,16 +109,18 @@ export const poses: Record<string, PoseFn> = {
       kL: [0.1, 0, 1], kR: [-0.1, 0, 1], hL: [0.3, 0.87, 0.3 + sw * 0.13], hR: [-0.3, 0.87, 0.3 - sw * 0.13], eL: [0.4, -0.3, -1], eR: [-0.4, -0.3, -1],
     });
   },
-  // Partner-style travelling turn: circles a point off his left side, then adds an underarm turn on the way round.
+  // Dance spin on the spot: wind up, whip round twice on one foot with the arms pulled in, then open out and settle.
   twirl: (t) => {
-    const T = 4.2, n = Math.floor(t / T), u = t / T - n, R = 0.34, th = (t / T) * PI * 2, k = smooth(ramp(0.45, 0.92, u)), solo = sin(k * PI);
-    const yaw = -(th + (n + k) * PI * 2), b = (t / T) * PI * 2 * 4, s = sin(b), c = cos(b);
-    const mix = (a: V3, z: V3): V3 => [a[0] + (z[0] - a[0]) * solo, a[1] + (z[1] - a[1]) * solo, a[2] + (z[2] - a[2]) * solo];
+    const T = 3.4, n = Math.floor(t / T), u = t / T - n;
+    const wind = smooth(ramp(0, 0.16, u)) * (1 - smooth(ramp(0.16, 0.26, u))), go = ramp(0.16, 0.76, u);
+    // Fast off the mark, long smooth finish.
+    const turn = 1 - Math.pow(1 - smooth(go), 1.7), tuck = smooth(ramp(0.18, 0.32, u)) * (1 - smooth(ramp(0.6, 0.78, u))), open = smooth(ramp(0.62, 0.8, u)) * (1 - smooth(ramp(0.88, 1, u)));
+    const mix = (a: V3, b: V3, c: V3): V3 => a.map((v, k) => v + (b[k] - v) * tuck + (c[k] - v) * open) as V3;
     return make({
-      // Facing along the circle keeps the centre at his side the whole way round.
-      root: [-cos(th) * R, solo * 0.02, -sin(th) * R + 0.05], spin: yaw + PI, hip: [0, -0.05 + abs(c) * 0.02, 0], hipR: [0, s * 0.12, 0.05], spine: [0.02, -s * 0.1 + solo * 0.25, -0.1 * (1 - solo)], head: [-0.04, 0.2 * (1 - solo) + solo * 0.35, 0.05],
-      fL: [0.13 - solo * 0.03, 0.201 + max(0, c) * 0.06, 0.2 + s * 0.13 * (1 - solo * 0.5)], fR: [-0.13 + solo * 0.03, 0.201 + max(0, -c) * 0.06, 0.2 - s * 0.13 * (1 - solo * 0.5)], tL: max(0, c) * 0.35, tR: max(0, -c) * 0.35, yL: 0.1, yR: -0.1,
-      hL: mix([0.5, 1.02, 0.4], [0.16, 1.48, 0.26]), hR: mix([-0.52, 1.12, 0.22], [-0.16, 0.98, 0.44]), eL: [1, -0.6, -0.1], eR: [-1, -0.6, -0.1],
+      spin: -(n + turn) * PI * 4 + wind * 0.55, root: [0, 0, 0],
+      hip: [tuck * 0.035, -0.04 - wind * 0.06 + tuck * 0.035 - open * 0.035, 0], hipR: [0, wind * 0.2, -tuck * 0.05], spine: [0.04, wind * 0.4 - tuck * 0.22 + open * 0.12, tuck * 0.04], head: [-0.03, -wind * 0.4 - tuck * 0.3, 0.03],
+      fL: [0.2 - tuck * 0.15, 0.201 + tuck * 0.06, 0.2], tL: tuck * 0.42, yL: 0.2 * (1 - tuck), fR: [-0.2 + tuck * 0.09 - open * 0.05, 0.201 + tuck * 0.2, 0.2 + tuck * 0.03 - open * 0.05], tR: tuck * 0.55 + open * 0.2, yR: -0.25, kR: [-0.25 - tuck * 0.5, 0, 1],
+      hL: mix([0.42, 0.95, 0.36], [0.13, 1.49, 0.25], [0.5, 1.16, 0.32]), hR: mix([-0.42, 0.95, 0.36], [0.02, 1.02, 0.45], [-0.52, 1.0, 0.32]), eL: [1, -0.5, -0.2], eR: [-1, -0.5, -0.1],
     });
   },
   sit: (t) => {
@@ -231,7 +233,9 @@ export class DlmRig {
       this.ik(`${s}UpLeg`, `${s}Leg`, `${s}Foot`, "Hips", v(f), v(kn));
       this.set(`${s}Foot`, this.W[`${s}Leg`], eul([tp, y, 0]));
     }
-    this.model.position.set(p.root[0], p.root[1], p.root[2]);
+    // The model's origin is behind his heels, so turn him about his own centre instead.
+    const cx = 0, cz = 0.21, c1 = cos(p.spin), s1 = sin(p.spin);
+    this.model.position.set(p.root[0] + cx - (cx * c1 + cz * s1), p.root[1], p.root[2] + cz - (cz * c1 - cx * s1));
     this.model.rotation.y = p.spin;
   }
   /** Finish a spin without unwinding it. */

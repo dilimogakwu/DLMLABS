@@ -39,6 +39,14 @@ function Case({ g, tilt = true }: { g: Game; tilt?: boolean }) {
   );
 }
 
+/** One thing on the shelf. With a link it opens straight away in a new tab; the details open here either way. */
+function Item({ it, onPick, children }: { it: App | Game; onPick: () => void; children: React.ReactNode }) {
+  const inside = <>{children}<span className="name">{it.title}<small>{it.kind}</small></span></>;
+  return it.link
+    ? <a ref={tiltRef} className="item" href={it.link.href} target="_blank" rel="noreferrer" onClick={onPick}>{inside}<span className="sr">{it.link.label}, opens in a new tab</span></a>
+    : <button ref={tiltRef} className="item" onClick={onPick}>{inside}</button>;
+}
+
 export function Shelf() {
   const [app, setApp] = useState<App | null>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -47,11 +55,11 @@ export function Shelf() {
     <>
       <h2 className="sr">Software</h2>
       <div className="shelf">
-        {apps.map((a) => <button ref={tiltRef} className="item" key={a.id} onClick={() => setApp(a)}><Floppy a={a} /><span className="name">{a.title}<small>{a.kind}</small></span></button>)}
+        {apps.map((a) => <Item key={a.id} it={a} onPick={() => setApp(a)}><Floppy a={a} /></Item>)}
       </div>
       <h2 className="sr">Games</h2>
       <div className="shelf">
-        {games.map((g) => <button ref={tiltRef} className="item" key={g.id} onClick={() => setGame(g)}><Case g={g} /><span className="name">{g.title}<small>{g.kind}</small></span></button>)}
+        {games.map((g) => <Item key={g.id} it={g} onPick={() => setGame(g)}><Case g={g} /></Item>)}
       </div>
       <Sheet open={!!cur} label={cur?.title ?? ""} onClose={() => { setApp(null); setGame(null); }}>
         <div className="show" ref={tiltRef}>

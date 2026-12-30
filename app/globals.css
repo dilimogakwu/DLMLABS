@@ -156,7 +156,7 @@ dialog[open] .sheet{animation:in .4s cubic-bezier(.2,.8,.2,1)}@keyframes in{from
 .contact .stage{position:absolute;right:0;top:12vw;width:42vw;height:min(46vw,80svh)}
 .mail{font-size:clamp(25px,3.5vw,66px);font-weight:700;letter-spacing:-.09em;line-height:1;border-bottom:.07em solid;display:inline-block}.mail:hover{color:var(--pink)}
 form{display:grid;gap:16px;margin-top:40px;max-width:560px}label{font-weight:700;letter-spacing:-.05em;display:grid;gap:6px}
-input,select,textarea{font:inherit;font-weight:500;letter-spacing:-.03em;font-size:17px;border:0;background:#f0f0f0;border-radius:0;padding:14px;width:100%;color:#000}textarea{min-height:130px;resize:vertical}form .btn{justify-self:start}
+input,select,textarea{font:inherit;font-weight:500;letter-spacing:-.03em;font-size:17px;border:0;background:#f0f0f0;border-radius:0;padding:14px;width:100%;color:#000}textarea{min-height:130px;resize:vertical}form .btn{justify-self:start}.send{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.send a{font-weight:600;letter-spacing:-.05em;padding:10px 0;border-bottom:2px solid}.send a:hover{color:var(--pink)}
 
 @media(max-width:1000px){.shelf{grid-template-columns:repeat(2,minmax(0,300px))}.wall{grid-template-columns:repeat(2,minmax(0,360px))}}
 @media(max-width:760px){
@@ -171,6 +171,8 @@ input,select,textarea{font:inherit;font-weight:500;letter-spacing:-.03em;font-si
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.tilt,.poster .p{transform:none}}
 @media(max-width:760px),(orientation:portrait){
   .welcome{display:block}.hello{padding:max(17vw,84px) 0 0;margin:0;text-align:center}.hello p{display:inline-block;font-size:14.5vw;margin-bottom:3.4vw;transform-origin:50% 100%;padding-right:.08em}.hello img{width:62vw;margin:0 auto}
-  .hero{inset:auto 0 118px;height:calc(100svh - 118px - max(17vw,84px) - 58vw);min-height:300px}
+  .hero .stage{bottom:-64px}
+  .hero{inset:auto 0 112px;height:calc(100svh - 112px - max(17vw,84px) - var(--logo,49vw));min-height:340px}
   .moves{right:12px;left:12px;top:auto;bottom:-46px;translate:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:16px}.moves button{padding:9px 0}.moves button:hover{translate:0}.down{display:none}
 }
+@media(min-width:600px) and (orientation:portrait){.welcome{--logo:33vw}.hello p{font-size:10.5vw;margin-bottom:2vw}.hello img{width:40vw}}

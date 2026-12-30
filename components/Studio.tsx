@@ -26,6 +26,24 @@ function Ready({ e, scene, camera }: { e: Entry; scene: THREE.Scene; camera: THR
   return null;
 }
 
+/** Solid black shadow whose blurred edge is cut to a clean one-pixel line, so it stays sharp at any size. */
+const floor = new THREE.ShadowMaterial({ color: "#000", opacity: 1, toneMapped: false });
+floor.onBeforeCompile = (s) => {
+  const line = "gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );";
+  if (!s.fragmentShader.includes(line)) console.warn("shadow edge patch no longer matches three.js");
+  s.fragmentShader = s.fragmentShader.replace(line, "float m = 1.0 - getShadowMask(); float e = fwidth( m ) * 0.75 + 1e-4; gl_FragColor = vec4( color, opacity * smoothstep( 0.5 - e, 0.5 + e, m ) );");
+};
+
+/** The shadow map covers only the performer and props, so none of it is wasted on empty floor. */
+const REACH = 1.2;
+function Sun({ sun, focus, w }: { sun: Entry["sun"]; focus: Entry["focus"]; w: number }) {
+  const target = useMemo(() => new THREE.Object3D(), []);
+  target.position.set(...focus); target.updateMatrixWorld();
+  // Small scenes and phones do not need the big map, and three of them can be on screen at once.
+  const map = w < 760 ? 1024 : 2048;
+  return <directionalLight key={map} target={target} position={[focus[0] + sun[0], focus[1] + sun[1], focus[2] + sun[2]]} intensity={2.4} castShadow shadow-mapSize={[map, map]} shadow-radius={1.6} shadow-camera-left={-REACH} shadow-camera-right={REACH} shadow-camera-top={REACH} shadow-camera-bottom={-REACH} shadow-camera-near={0.1} shadow-camera-far={9} shadow-bias={-0.0004} />;
+}
+
 const buffer = { w: 0, h: 0 };
 function View({ e, once }: { e: Entry; once?: boolean }) {
   const [scene] = useState(() => new THREE.Scene());
@@ -51,8 +69,8 @@ function View({ e, once }: { e: Entry; once?: boolean }) {
   return createPortal(
     <StageContext.Provider value={e}>
       <ambientLight intensity={1.5} />
-      <directionalLight position={e.sun} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={2.4} shadow-camera-bottom={-2} shadow-camera-near={0.1} shadow-camera-far={9} shadow-bias={-0.0006} />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[14, 14]} /><shadowMaterial color="#000" opacity={e.shadow} toneMapped={false} /></mesh>
+      <Sun sun={e.sun} focus={e.focus} w={w} />
+      <mesh rotation-x={-Math.PI / 2} receiveShadow material={floor}><planeGeometry args={[14, 14]} /></mesh>
       <Suspense fallback={null}>{e.children}<Ready e={e} scene={scene} camera={camera} /></Suspense>
     </StageContext.Provider>, scene, { camera, size });
 }
@@ -63,7 +81,7 @@ function Kit() {
   const map = useMemo(() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }, []);
   return <><Dlm action="idle" /><Box ink={ink} size={[0.1, 0.1, 0.1]} /><Cyl ink={ink} r={0.1} h={0.1} /><mesh><planeGeometry /><meshBasicMaterial map={map} transparent toneMapped={false} /></mesh><mesh><planeGeometry /><meshBasicMaterial map={map} toneMapped={false} /></mesh><mesh><planeGeometry /><meshBasicMaterial toneMapped={false} /></mesh></>;
 }
-const kit: Entry = { id: 0, canvas: null, w: 64, h: 64, live: true, ready: false, cam: { from: [0, 1, 5], at: [0, 0.7, 0], fov: 20 }, sun: [1, 3, 1], shadow: 1, children: <Kit /> };
+const kit: Entry = { id: 0, canvas: null, w: 64, h: 64, live: true, ready: false, cam: { from: [0, 1, 5], at: [0, 0.7, 0], fov: 20 }, sun: [1, 3, 1], focus: [0, 0.7, 0], children: <Kit /> };
 
 export function Studio() {
   const list = useStages();
