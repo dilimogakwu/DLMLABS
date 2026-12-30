@@ -237,7 +237,7 @@ function Decks() {
         <Box ink={ink} size={[0.32, 0.085, 0.42]} color="#64646f" />
         {[-0.1, 0, 0.1].map((x) => [-0.12, -0.05].map((z) => <Cyl key={`${x}${z}`} ink={ink} r={0.018} h={0.03} position={[x, 0.055, z]} color="#fff" />))}
         {[-0.1, 0.1].map((x, k) => <Box key={x} ink={ink} size={[0.036, 0.024, 0.022]} position={[x, 0.052, 0.07 + k * 0.05]} color="#ffe600" r={0.004} />)}
-        {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[i < 6 ? -0.03 : 0.03, 0.045, 0.16 - (i % 6) * 0.026]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.03, 0.017]} /><meshBasicMaterial ref={(m) => { if (m) leds.current[i] = m; }} toneMapped={false} /></mesh>)}
+        {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[i < 6 ? -0.03 : 0.03, 0.045, 0.03 + (i % 6) * 0.026]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.03, 0.017]} /><meshBasicMaterial ref={(m) => { if (m) leds.current[i] = m; }} toneMapped={false} /></mesh>)}
       </group>
     </group>
   );
