@@ -6,7 +6,8 @@ Portfolio site for DLM! LABS. Next.js (static export), React Three Fiber, Motion
     npm run dev      # local development
     npm run build    # static site in out/
 
-To host under a sub-path such as GitHub Pages, set `BASE_PATH=/DLMLABS` before building.
+Pushing to `main` builds and publishes the site to GitHub Pages (`.github/workflows/pages.yml`).
+It is served under `/DLMLABS`, set by `BASE_PATH` in that file; remove it if you move to your own domain.
 
 ## Where things live
 
