@@ -176,3 +176,6 @@ input,select,textarea{font:inherit;font-weight:500;letter-spacing:-.03em;font-si
   .moves{right:12px;left:12px;top:auto;bottom:-46px;translate:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:16px}.moves button{padding:9px 0}.moves button:hover{translate:0}.down{display:none}
 }
 @media(min-width:600px) and (orientation:portrait){.welcome{--logo:33vw}.hello p{font-size:10.5vw;margin-bottom:2vw}.hello img{width:40vw}}
+/* About stickers grow with the screen and sit in the gaps beside the short lines. */
+@media(max-width:760px){.snip:nth-of-type(2),.snip:nth-of-type(4){scale:1}.snip:nth-of-type(2){width:clamp(72px,24vw,170px)!important;left:75%!important;top:25%!important}.snip:nth-of-type(4){width:clamp(58px,19vw,140px)!important;left:78%!important;top:92%!important}}
+@media(min-width:560px) and (max-width:760px){.snip:nth-of-type(2){top:34%!important}}
