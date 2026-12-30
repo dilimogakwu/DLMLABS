@@ -3,24 +3,23 @@ import { useEffect, useState } from "react";
 import { Stage, useStill } from "./Stage";
 import { Dlm } from "./Dlm";
 
-const MOVES = [["lunge", "Crouch"], ["wave", "Wave"], ["dance", "Dance"], ["spin", "Spin"], ["hype", "Hype"]] as const;
-/** He mostly holds the crouch from the layout and breaks into a move now and then. */
-const SHOW: [string, number][] = [["wave", 3200], ["lunge", 6000], ["dance", 5200], ["lunge", 5000], ["spin", 1550], ["hype", 3800], ["lunge", 7000]];
+const MOVES = [["salsa", "Salsa"], ["moonwalk", "Moonwalk"], ["twirl", "Twirl"], ["dance", "Two-step"], ["hype", "Hype"], ["armwave", "Arm wave"]] as const;
+const SHOW: [string, number][] = [["salsa", 6400], ["moonwalk", 5260], ["idle", 2200], ["twirl", 4200], ["salsa", 6400], ["hype", 3600], ["dance", 4000], ["armwave", 5800]];
 
 export function Hero() {
   const still = useStill();
-  const [action, setAction] = useState("lunge");
+  const [action, setAction] = useState("wave");
   const [auto, setAuto] = useState(true);
   useEffect(() => {
     if (still || !auto) return;
-    let i = 0, id = setTimeout(next, 2600);
+    let i = 0, id = setTimeout(next, 2800);
     function next() { const [a, ms] = SHOW[i++ % SHOW.length]; setAction(a); id = setTimeout(next, ms); }
     return () => clearTimeout(id);
   }, [auto, still]);
   // After a manual pick, let it play and then hand back to the show.
   useEffect(() => {
     if (auto) return;
-    const id = setTimeout(() => { setAction("lunge"); setAuto(true); }, action === "spin" ? 1550 : 7000);
+    const id = setTimeout(() => { setAction("salsa"); setAuto(true); }, 9000);
     return () => clearTimeout(id);
   }, [auto, action]);
   return (

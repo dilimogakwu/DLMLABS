@@ -57,9 +57,9 @@ export function Dlm({ action, tweak, onFrame, look = 1, ink = 2.4, still, ...pro
 
   useFrame((_, dt) => {
     const c = s.current, d = Math.min(dt, 0.05);
-    c.t += still ? 0 : d; c.since += d;
-    // A clip that starts from zero reads better for one-shot moves.
-    const pose = (poses[c.a] || poses.idle)(c.a === "spin" ? c.since : c.t);
+    c.t += still ? 0 : d; c.since += still ? 0 : d;
+    // Every move starts from its first beat.
+    const pose = (poses[c.a] || poses.idle)(c.since);
     tweak?.(pose, c.t, model);
     const ease = 1 - Math.exp(-dt * 6);
     c.lx += (pointer.x - c.lx) * ease; c.ly += (pointer.y - c.ly) * ease;

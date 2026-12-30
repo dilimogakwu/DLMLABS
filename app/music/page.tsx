@@ -8,7 +8,7 @@ export default function Page() {
     <main className="page">
       <Ghost>MUSIC</Ghost>
       <div className="music">
-        <MusicScene className="stage" wide />
+        <MusicScene className="stage" />
         <div><h1>DJ and producer</h1><p className="lead">Afrobeats, amapiano and whatever makes the room move. Same hands that draw the visuals.</p></div>
       </div>
       <div className="tracks">

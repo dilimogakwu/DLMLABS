@@ -17,33 +17,32 @@ export type Pose = {
   eL: V3; eR: V3; // elbow directions
   fL: V3; fR: V3; // ankle targets
   yL: number; yR: number; // foot yaw
+  tL: number; tR: number; // foot pitch, toes down
   kL: V3; kR: V3; // knee directions
+  sL: number; sR: number; // shoulder shrug
+  wL: number; wR: number; // hand droop from the wrist
+  gL: V3; gR: V3; // finger curl, knuckle to tip
 };
 
 const base = (): Pose => ({
   root: [0, 0, 0], spin: 0, hip: [0, 0, 0], hipR: [0, 0, 0], spine: [0, 0, 0], head: [0, 0, 0],
   hL: [0.36, 0.84, 0.3], hR: [-0.36, 0.84, 0.3], eL: [1, -0.2, -0.6], eR: [-1, -0.2, -0.6],
-  fL: [0.205, 0.201, 0.197], fR: [-0.205, 0.201, 0.197], yL: 0, yR: 0, kL: [0.25, 0, 1], kR: [-0.25, 0, 1],
+  fL: [0.205, 0.201, 0.197], fR: [-0.205, 0.201, 0.197], yL: 0, yR: 0, tL: 0, tR: 0, kL: [0.25, 0, 1], kR: [-0.25, 0, 1],
+  sL: 0, sR: 0, wL: 0, wR: 0, gL: [0, 0, 0], gR: [0, 0, 0],
 });
 const { sin, cos, abs, PI, max } = Math;
+const ramp = (a: number, b: number, x: number) => Math.min(1, max(0, (x - a) / (b - a)));
+const smooth = (x: number) => x * x * (3 - 2 * x);
+/** Smoothly interpolated keyframes: [time, value][]. */
+const keys = (x: number, k: [number, number][]) => { let i = 0; while (i < k.length - 2 && x > k[i + 1][0]) i++; return k[i][1] + (k[i + 1][1] - k[i][1]) * smooth(ramp(k[i][0], k[i + 1][0], x)); };
 const make = (p: Partial<Pose>): Pose => ({ ...base(), ...p });
 
 export type PoseFn = (t: number) => Pose;
 
 export const poses: Record<string, PoseFn> = {
-  tpose: (t) => make({ hL: [0.57, 1.13 + sin(t * 2) * 0.01, 0.226], hR: [-0.57, 1.13 - sin(t * 2) * 0.01, 0.226], eL: [0, -1, 0], eR: [0, -1, 0] }),
   idle: (t) => {
     const b = sin(t * 1.8);
     return make({ hip: [sin(t * 0.9) * 0.02, -0.02 + b * 0.008, 0], hipR: [0, sin(t * 0.9) * 0.05, sin(t * 0.9) * 0.02], spine: [0.03 + b * 0.02, 0, -sin(t * 0.9) * 0.03], head: [0.02, sin(t * 0.6) * 0.15, sin(t * 0.9) * 0.04], hL: [0.35, 0.83 + b * 0.012, 0.3], hR: [-0.35, 0.83 + b * 0.012, 0.3] });
-  },
-  // The wide, planted crouch from the layout: weight forward, looking down.
-  lunge: (t) => {
-    const b = sin(t * 1.5);
-    return make({
-      hip: [0.02, -0.19 + b * 0.012, 0.03], hipR: [0.12, -0.15, 0], spine: [0.34 + b * 0.03, 0.1, 0.05], head: [0.2, 0.12 + sin(t * 0.5) * 0.22, 0.03],
-      fL: [0.25, 0.201, 0.5], yL: 0.25, fR: [-0.3, 0.215, -0.06], yR: -0.5, kL: [0.35, 0.1, 1], kR: [-0.7, 0, 0.8],
-      hL: [0.27, 0.62 + b * 0.01, 0.53], hR: [-0.36, 0.6 + b * 0.02, 0.33], eL: [1, 0.3, -0.2], eR: [-1, 0.2, -0.5],
-    });
   },
   wave: (t) => {
     const w = sin(t * 9);
@@ -66,10 +65,61 @@ export const poses: Record<string, PoseFn> = {
       hL: [0.33 + s * 0.03, 1.36 + d * 0.12, 0.28], hR: [-0.33 + s * 0.03, 1.36 + d * 0.12, 0.28], eL: [1, -0.4, 0], eR: [-1, -0.4, 0], fL: [0.24, 0.201, 0.22], fR: [-0.24, 0.201, 0.18], yL: 0.2, yR: -0.2,
     });
   },
-  // One full turn on the spot, arms trailing.
-  spin: (t) => {
-    const k = (t % 1.6) / 1.6, e = k * k * (3 - 2 * k), up = sin(k * PI);
-    return make({ spin: e * PI * 2, root: [0, up * 0.14, 0], hip: [0, -0.16 * (1 - up), 0], spine: [0.08, up * 0.3, 0], head: [0, up * 0.4, 0], hL: [0.36 + up * 0.14, 0.9 + up * 0.2, 0.28], hR: [-0.36 - up * 0.14, 0.9 + up * 0.2, 0.28], fL: [0.19, 0.201 - up * 0.02, 0.2], fR: [-0.19, 0.201 - up * 0.02, 0.2] });
+  // Small on-1 salsa basic: forward, replace, close, hold, back, replace, close, hold.
+  salsa: (t) => {
+    const c = (t * 2.5) % 8, w = keys(c, [[0, -1], [0.4, -1], [1, 1], [1.4, 1], [2, -1], [2.4, -1], [3, 1], [4.4, 1], [5, -1], [5.4, -1], [6, 1], [6.4, 1], [7, -1], [8, -1]]);
+    const zl = keys(c, [[0.3, 0], [1, 1], [2.3, 1], [3, 0]]), zr = keys(c, [[4.3, 0], [5, 1], [6.3, 1], [7, 0]]);
+    const lift = (a: number) => max(0, sin(ramp(a, a + 0.7, c) * PI)) * 0.05;
+    return make({
+      hip: [w * 0.045, -0.035 - abs(w) * 0.004, zl * 0.07 - zr * 0.07], hipR: [0.03, w * 0.14, w * 0.09], spine: [0.05, -w * 0.12, -w * 0.11], head: [0, w * 0.06, w * 0.05],
+      fL: [0.17, 0.201 + lift(0.3) + lift(2.3), 0.2 + zl * 0.17], fR: [-0.17, 0.201 + lift(4.3) + lift(6.3), 0.2 - zr * 0.17], yL: 0.2, yR: -0.2, tR: zr * 0.35 * ramp(4.6, 5, c), tL: 0,
+      hL: [0.3, 0.98 + w * 0.02, 0.42 - w * 0.07], hR: [-0.3, 0.98 - w * 0.02, 0.42 + w * 0.07], eL: [0.55, -1, -0.5], eR: [-0.55, -1, -0.5],
+    });
+  },
+  // One ripple rolls fingertips, knuckles, wrist, elbow, shoulder, chest and out through the other arm, then comes back.
+  armwave: (t) => {
+    const T = 2.9, n = Math.floor(t / T), u = t / T - n, k = u * 0.75 + smooth(u) * 0.25, pos = -2 + 15.2 * (n % 2 ? 1 - k : k);
+    const w = (at: number, tight = 0.62) => Math.exp(-((pos - at) ** 2) * tight);
+    const arm = (o: 1 | -1) => {
+      const m = (i: number) => (o < 0 ? i : 11.2 - i); // same joints, counted from either end
+      const f3 = w(m(0)), f2 = w(m(0.7)), f1 = w(m(1.4)), wr = w(m(2.3)), el = w(m(3.7), 0.5), sh = w(m(4.9), 0.5);
+      return {
+        h: [o * (0.535 - el * 0.1 - sh * 0.02), 1.08 + wr * 0.13 - f1 * 0.03 - el * 0.035 + sh * 0.02, 0.28] as V3,
+        e: [o * 0.1, -0.75 + el * 2.6 + sh * 0.5, -0.45] as V3,
+        s: sh * 0.34 - el * 0.06, w: wr * 1.05 - f1 * 0.55 - el * 0.35, g: [f1 * 0.75 - f2 * 0.2, f2 * 0.8, f3 * 0.8] as V3, sh,
+      };
+    };
+    const R = arm(-1), L = arm(1), chest = w(5.6, 0.45), across = Math.min(1, max(-1, (pos - 5.6) / 5));
+    return make({
+      hip: [-across * 0.025, -0.045 + chest * 0.02, 0], hipR: [0.02, across * 0.06, across * 0.03], spine: [0.05 - chest * 0.13, across * 0.1, (L.sh - R.sh) * 0.09], head: [0.03 - chest * 0.08, across * 0.6, -across * 0.06],
+      hL: L.h, hR: R.h, eL: L.e, eR: R.e, sL: L.s, sR: R.s, wL: L.w, wR: R.w, gL: L.g, gR: R.g, fL: [0.22, 0.201, 0.22], fR: [-0.22, 0.201, 0.18], yL: 0.2, yR: -0.2,
+    });
+  },
+  // Glides backwards four steps, flips round, glides back again. The raised toe stays planted while the flat foot slides.
+  moonwalk: (t) => {
+    const step = 0.52, a = 0.1, half = step * 4 + 0.55, n = Math.floor(t / half), h = t - n * half;
+    const g = Math.min(h / step, 4), s = Math.min(Math.floor(g), 3), u = g - s, turn = smooth(ramp(step * 4, half, h));
+    const flat = a - 2 * a * u, toe = -a + 2 * a * u, L = s % 2 === 0; // which foot is on its toe
+    const pop = smooth(ramp(0, 0.3, u)), up = L ? pop : 1 - pop, dn = L ? 1 - pop : pop, still = 1 - sin(turn * PI);
+    const side = n % 2 ? -1 : 1, x = side * (0.42 - 0.84 * (g / 4)), up2 = (v: number) => 0.201 + v * 0.085 * still + (1 - still) * 0.01;
+    const sw = sin((g / 2) * PI * 2);
+    return make({
+      root: [x, 0, 0], spin: PI / 2 + PI * n + PI * turn, hip: [0, -0.045, -0.02], hipR: [0.06, 0, 0], spine: [0.17, sw * 0.12, 0], head: [-0.05 + abs(sin(g * PI)) * 0.1, 0, 0],
+      fL: [0.12, up2(up), 0.2 + (L ? toe : flat) * still + up * 0.03], fR: [-0.12, up2(dn), 0.2 + (L ? flat : toe) * still + dn * 0.03], tL: up * 0.6 * still, tR: dn * 0.6 * still,
+      kL: [0.1, 0, 1], kR: [-0.1, 0, 1], hL: [0.3, 0.87, 0.3 + sw * 0.13], hR: [-0.3, 0.87, 0.3 - sw * 0.13], eL: [0.4, -0.3, -1], eR: [-0.4, -0.3, -1],
+    });
+  },
+  // Partner-style travelling turn: circles a point off his left side, then adds an underarm turn on the way round.
+  twirl: (t) => {
+    const T = 4.2, n = Math.floor(t / T), u = t / T - n, R = 0.34, th = (t / T) * PI * 2, k = smooth(ramp(0.45, 0.92, u)), solo = sin(k * PI);
+    const yaw = -(th + (n + k) * PI * 2), b = (t / T) * PI * 2 * 4, s = sin(b), c = cos(b);
+    const mix = (a: V3, z: V3): V3 => [a[0] + (z[0] - a[0]) * solo, a[1] + (z[1] - a[1]) * solo, a[2] + (z[2] - a[2]) * solo];
+    return make({
+      // Facing along the circle keeps the centre at his side the whole way round.
+      root: [-cos(th) * R, solo * 0.02, -sin(th) * R + 0.05], spin: yaw + PI, hip: [0, -0.05 + abs(c) * 0.02, 0], hipR: [0, s * 0.12, 0.05], spine: [0.02, -s * 0.1 + solo * 0.25, -0.1 * (1 - solo)], head: [-0.04, 0.2 * (1 - solo) + solo * 0.35, 0.05],
+      fL: [0.13 - solo * 0.03, 0.201 + max(0, c) * 0.06, 0.2 + s * 0.13 * (1 - solo * 0.5)], fR: [-0.13 + solo * 0.03, 0.201 + max(0, -c) * 0.06, 0.2 - s * 0.13 * (1 - solo * 0.5)], tL: max(0, c) * 0.35, tR: max(0, -c) * 0.35, yL: 0.1, yR: -0.1,
+      hL: mix([0.5, 1.02, 0.4], [0.16, 1.48, 0.26]), hR: mix([-0.52, 1.12, 0.22], [-0.16, 0.98, 0.44]), eL: [1, -0.6, -0.1], eR: [-1, -0.6, -0.1],
+    });
   },
   sit: (t) => {
     const n = sin(t * 1.3);
@@ -81,7 +131,7 @@ export const poses: Record<string, PoseFn> = {
   },
   paint: (t) => {
     const n = sin(t * 1.1);
-    return make({ hip: [n * 0.02, -0.03, 0], hipR: [0, 0.08, n * 0.02], spine: [0.05, 0.12, 0], head: [0.02 + n * 0.05, sin(t * 0.8) * 0.08, 0.08 * n], hL: [0.24, 0.92 + n * 0.01, 0.46], eL: [1, -0.4, -0.2], hR: [-0.1, 1.05, 0.58], eR: [-1, -0.5, 0], fL: [0.21, 0.201, 0.26], fR: [-0.21, 0.201, 0.14], yL: 0.1, yR: -0.3 });
+    return make({ hip: [n * 0.02, -0.03, 0], hipR: [0, 0.08, n * 0.02], spine: [0.05, 0.12, 0], head: [0.02 + n * 0.05, sin(t * 0.8) * 0.08, 0.08 * n], hL: [0.33, 0.84 + n * 0.01, 0.36], eL: [1, -0.6, -0.4], hR: [-0.1, 1.05, 0.58], eR: [-1, -0.5, 0], fL: [0.21, 0.201, 0.26], fR: [-0.21, 0.201, 0.14], yL: 0.1, yR: -0.3 });
   },
   // Behind the decks, right hand up on the beat, left hand riding the platter.
   dj: (t) => {
@@ -94,7 +144,7 @@ export const poses: Record<string, PoseFn> = {
 };
 
 type Joint = { bone: THREE.Bone; parent: THREE.Object3D; q: THREE.Quaternion; qp: THREE.Quaternion; p: THREE.Vector3 };
-const NAMES = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"] as const;
+const NAMES = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "LeftHandIndex1", "LeftHandIndex2", "LeftHandIndex3", "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightHandIndex1", "RightHandIndex2", "RightHandIndex3", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"] as const;
 type Name = (typeof NAMES)[number];
 
 const v = (a: V3) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -172,12 +222,14 @@ export class DlmRig {
     this.fk("Spine", "Hips", sp); this.fk("Spine1", "Spine", sp); this.fk("Spine2", "Spine1", sp);
     const hd: V3 = [p.head[0] + look[1], p.head[1] + look[0], p.head[2]];
     this.fk("Neck", "Spine2", eul(hd, 0.35)); this.fk("Head", "Neck", eul(hd, 0.65));
-    for (const [s, h, e, f, y, kn] of [["Left", p.hL, p.eL, p.fL, p.yL, p.kL], ["Right", p.hR, p.eR, p.fR, p.yR, p.kR]] as const) {
-      this.fk(`${s}Shoulder`, "Spine2", I.clone());
+    for (const [s, h, e, f, y, tp, kn, sh, wr, fg] of [["Left", p.hL, p.eL, p.fL, p.yL, p.tL, p.kL, p.sL, p.wL, p.gL], ["Right", p.hR, p.eR, p.fR, p.yR, p.tR, p.kR, p.sR, p.wR, p.gR]] as const) {
+      const o = s === "Left" ? -1 : 1; // bends mirror across the body
+      this.fk(`${s}Shoulder`, "Spine2", eul([0, 0, -o * sh]));
       this.ik(`${s}Arm`, `${s}ForeArm`, `${s}Hand`, `${s}Shoulder`, v(h), v(e));
-      this.set(`${s}Hand`, this.W[`${s}ForeArm`], this.W[`${s}ForeArm`].clone());
+      this.set(`${s}Hand`, this.W[`${s}ForeArm`], this.W[`${s}ForeArm`].clone().multiply(eul([0, 0, o * wr])));
+      this.fk(`${s}HandIndex1`, `${s}Hand`, eul([0, 0, o * fg[0]])); this.fk(`${s}HandIndex2`, `${s}HandIndex1`, eul([0, 0, o * fg[1]])); this.fk(`${s}HandIndex3`, `${s}HandIndex2`, eul([0, 0, o * fg[2]]));
       this.ik(`${s}UpLeg`, `${s}Leg`, `${s}Foot`, "Hips", v(f), v(kn));
-      this.set(`${s}Foot`, this.W[`${s}Leg`], eul([0, y, 0]));
+      this.set(`${s}Foot`, this.W[`${s}Leg`], eul([tp, y, 0]));
     }
     this.model.position.set(p.root[0], p.root[1], p.root[2]);
     this.model.rotation.y = p.spin;

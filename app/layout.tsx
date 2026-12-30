@@ -19,7 +19,8 @@ export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width"
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${serif.variable} ${cond.variable} ${sequel.variable}`}>
-      <body><Tilt />{children}<Nav /></body>
+      {/* Extensions such as Grammarly add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning><Tilt />{children}<Nav /></body>
     </html>
   );
 }
