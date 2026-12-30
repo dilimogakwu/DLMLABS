@@ -62,7 +62,7 @@ export function Shelf() {
             </div>
           )}
         </div>
-        {cur && <div><h2>{cur.title}</h2><p className="meta">{cur.kind}{app && `, ${app.platform}`}</p><p>{cur.description}</p></div>}
+        {cur && <div><h2>{cur.title}</h2><p className="meta">{cur.kind}{app && `, ${app.platform}`}</p><p>{cur.description}</p>{cur.link && <a className="btn go" href={cur.link.href} target="_blank" rel="noreferrer">{cur.link.label} &#8599;</a>}</div>}
       </Sheet>
     </>
   );
