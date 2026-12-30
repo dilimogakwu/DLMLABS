@@ -182,6 +182,7 @@ function Painter() {
           const s = tmp.b.set(-0.16, 1.12, 0.24), far = h.distanceTo(s) - 0.36;
           if (far > 0) { const l = s.sub(h).normalize().multiplyScalar(-far); p.hip[0] += l.x; p.hip[2] += l.z; p.hip[1] += Math.min(0, l.y); }
           p.hip[2] -= Math.max(0, 0.5 - h.z) * 0.8;
+          p.hL[0] += p.hip[0] * 0.7; p.hL[1] += p.hip[1] * 0.7; p.hL[2] += p.hip[2] * 0.7; // the palette comes with him
           p.hR = [h.x, h.y, h.z]; p.eR = [-1, -0.45, 0.35];
           p.head[0] += (1.12 - h.y) * 0.45;
         }}

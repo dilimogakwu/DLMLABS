@@ -133,7 +133,7 @@ export const poses: Record<string, PoseFn> = {
   },
   paint: (t) => {
     const n = sin(t * 1.1);
-    return make({ hip: [n * 0.02, -0.03, 0], hipR: [0, 0.08, n * 0.02], spine: [0.05, 0.12, 0], head: [0.02 + n * 0.05, sin(t * 0.8) * 0.08, 0.08 * n], hL: [0.33, 0.84 + n * 0.01, 0.36], eL: [1, -0.6, -0.4], hR: [-0.1, 1.05, 0.58], eR: [-1, -0.5, 0], fL: [0.21, 0.201, 0.26], fR: [-0.21, 0.201, 0.14], yL: 0.1, yR: -0.3 });
+    return make({ hip: [n * 0.02, -0.03, 0], hipR: [0, 0.08, n * 0.02], spine: [0.05, 0.12, 0], head: [0.02 + n * 0.05, sin(t * 0.8) * 0.08, 0.08 * n], hL: [0.43, 0.9 + n * 0.01, 0.31], eL: [0.8, -0.8, -0.4], hR: [-0.1, 1.05, 0.58], eR: [-1, -0.5, 0], fL: [0.2, 0.201, 0.07], fR: [-0.2, 0.201, 0.25], yL: 0.35, yR: -0.15 });
   },
   // Behind the decks, right hand up on the beat, left hand riding the platter.
   dj: (t) => {
