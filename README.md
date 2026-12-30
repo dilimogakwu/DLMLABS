@@ -1,51 +1,18 @@
-# DLM! LABS — Multidisciplinary Creative Studio
+# DLM! LABS
 
-**DLM! LABS** is an independent multidisciplinary creative studio operating at the intersection of **Music**, **Technology**, and **Visual Art**.
+Portfolio site for DLM! LABS. Next.js (static export), React Three Fiber, Motion.
 
-Directed by **Dilim Ogakwu**.
+    npm install
+    npm run dev      # local development
+    npm run build    # static site in out/
 
----
+To host under a sub-path such as GitHub Pages, set `BASE_PATH=/DLMLABS` before building.
 
-## 🏛️ Studio Information Architecture
+## Where things live
 
-```
-d:/BACKUP/Antigravity/Portfolio Site/
-├── index.html          # Studio Hub & Central Gateway (Discipline Portals & Highlights)
-├── music.html          # MUSIC Realm (DLM! Radio, DJ Mixes, LIVE MIX Event Series, CAPITAN!)
-├── tech.html           # TECH Lab (DOOMSCROLLERS Flagship, SAMPLER!, COOKIE, dbDJ, Filterer)
-├── art.html            # ART Archive (Complete 20+ 3D, Motion, & Graphic Design Portfolio)
-├── about.html          # Studio Manifesto & Multidisciplinary Profile
-├── contact.html        # Direct Coordinates, Booking Channels & Inquiry Terminal
-├── style.css           # Unified Studio Design System (Custom tracking, dark/light contrast)
-├── script.js           # Structured datasets, media controllers, and lightbox modal logic
-└── assets/             # Studio Media Assets
-    ├── images/         # Game interfaces, artwork, brand identities & portraits
-    └── videos/         # Gameplay footage, motion reels, 3D loops & DJ sets
-```
-
----
-
-## 🚀 How to Run Locally
-
-Because this project is built with standard semantic HTML5, CSS3, and modern JavaScript:
-
-### Option 1: Quick Local Server (Recommended)
-```powershell
-npx serve .
-# or
-python -m http.server 3000
-```
-Then open `http://localhost:3000` in your browser.
-
-### Option 2: Direct File Open
-You can open `index.html` directly in any web browser.
-
----
-
-## 🌐 Instant Free Hosting
-
-This static architecture works natively across:
-* **Netlify**: Drag & drop the studio directory onto [app.netlify.com/drop](https://app.netlify.com/drop).
-* **Vercel**: Run `npx vercel` in this folder.
-* **GitHub Pages**: Push to repository and enable GitHub Pages on root.
-* **Cloudflare Pages**: Direct upload or GitHub repo sync.
+- `lib/projects.ts`, `lib/software.ts`, `lib/skills.ts`, `lib/contact.ts`: all site content
+- `components/rig.ts`: DLM!'s poses and animation (procedural, with inverse kinematics)
+- `components/scenes.tsx`: the desk, easel and DJ scenes
+- `public/models/dlm.glb`: web version of the character (about 1 MB)
+- `public/assets`: full-size work. `public/posters` and `public/previews` are the light card versions,
+  named after the original file. Add both when adding a project.
