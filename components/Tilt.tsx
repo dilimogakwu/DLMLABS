@@ -4,15 +4,24 @@ import { useEffect, useState } from "react";
 type IOSOrientation = { requestPermission?: () => Promise<string> };
 const listeners = new Set<() => void>();
 
+/** Things that lean with the pointer. Only the ones on screen are updated, so a mouse move never restyles the page. */
+const seen = new Set<HTMLElement>();
+let watch: IntersectionObserver | undefined;
+export const tiltRef = (el: HTMLElement | null) => {
+  if (!el) return;
+  watch ??= new IntersectionObserver((l) => l.forEach((e) => { const t = e.target as HTMLElement; t.classList.toggle("live", e.isIntersecting); if (e.isIntersecting) seen.add(t); else seen.delete(t); }), { rootMargin: "80px" });
+  watch.observe(el);
+  return () => { watch!.unobserve(el); seen.delete(el); };
+};
+
 /** Feeds --rx / --ry (-1..1) from the mouse, or from the gyroscope on phones. */
 export function Tilt() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0, b0: number | null = null;
-    const root = document.documentElement.style;
     const tick = () => {
       x += (tx - x) * 0.12; y += (ty - y) * 0.12;
-      root.setProperty("--rx", x.toFixed(3)); root.setProperty("--ry", y.toFixed(3));
+      for (const e of seen) { e.style.setProperty("--rx", x.toFixed(3)); e.style.setProperty("--ry", y.toFixed(3)); }
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.004 ? requestAnimationFrame(tick) : 0;
     };
     const go = (nx: number, ny: number) => { tx = Math.max(-1, Math.min(1, nx)); ty = Math.max(-1, Math.min(1, ny)); if (!raf) raf = requestAnimationFrame(tick); };

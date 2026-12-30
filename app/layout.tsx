@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, EB_Garamond, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { Nav } from "@/components/Nav";
+import { Studio } from "@/components/Studio";
 import { Tilt } from "@/components/Tilt";
 
 const inter = Inter({ subsets: ["latin"], style: ["normal", "italic"], variable: "--inter" });
@@ -20,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${serif.variable} ${cond.variable} ${sequel.variable}`}>
       {/* Extensions such as Grammarly add attributes to <body> before React loads. */}
-      <body suppressHydrationWarning><Tilt />{children}<Nav /></body>
+      <body suppressHydrationWarning><Tilt />{children}<Nav /><Studio /></body>
     </html>
   );
 }

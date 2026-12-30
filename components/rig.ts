@@ -76,22 +76,22 @@ export const poses: Record<string, PoseFn> = {
       hL: [0.3, 0.98 + w * 0.02, 0.42 - w * 0.07], hR: [-0.3, 0.98 - w * 0.02, 0.42 + w * 0.07], eL: [0.55, -1, -0.5], eR: [-0.55, -1, -0.5],
     });
   },
-  // One ripple rolls fingertips, knuckles, wrist, elbow, shoulder, chest and out through the other arm, then comes back.
+  // Both arms are treated as one rope through the shoulders. A wave runs along it, and every segment simply lies on the curve.
   armwave: (t) => {
-    const T = 2.9, n = Math.floor(t / T), u = t / T - n, k = u * 0.75 + smooth(u) * 0.25, pos = -2 + 15.2 * (n % 2 ? 1 - k : k);
-    const w = (at: number, tight = 0.62) => Math.exp(-((pos - at) ** 2) * tight);
-    const arm = (o: 1 | -1) => {
-      const m = (i: number) => (o < 0 ? i : 11.2 - i); // same joints, counted from either end
-      const f3 = w(m(0)), f2 = w(m(0.7)), f1 = w(m(1.4)), wr = w(m(2.3)), el = w(m(3.7), 0.5), sh = w(m(4.9), 0.5);
-      return {
-        h: [o * (0.535 - el * 0.1 - sh * 0.02), 1.08 + wr * 0.13 - f1 * 0.03 - el * 0.035 + sh * 0.02, 0.28] as V3,
-        e: [o * 0.1, -0.75 + el * 2.6 + sh * 0.5, -0.45] as V3,
-        s: sh * 0.34 - el * 0.06, w: wr * 1.05 - f1 * 0.55 - el * 0.35, g: [f1 * 0.75 - f2 * 0.2, f2 * 0.8, f3 * 0.8] as V3, sh,
-      };
+    const o = (t / 4.9) * PI * 2, p = -1.12 * cos(o), v = sin(o), drift = sin(t * 0.83) * 0.05;
+    // Pulse with soft dips either side, fading towards the hands as the arm runs out.
+    const y = (s: number) => { const u = (s - p) / 0.185; return 0.17 * Math.exp(-u * u * 0.42) * cos(u * 0.95); };
+    const arm = (side: 1 | -1) => {
+      const at = (d: number) => y(side * d), tilt = (a: number, b: number, rest: number) => Math.asin(Math.min(0.92, max(-0.92, ((at(b) - at(a)) / (b - a)) * 1.05 + rest)));
+      const a1 = tilt(0.16, 0.37, -0.3 + drift * side), a2 = tilt(0.37, 0.57, -0.1 - drift * side), a3 = tilt(0.57, 0.63, 0.02), a4 = tilt(0.63, 0.68, -0.05), a5 = tilt(0.68, 0.72, -0.12), a6 = tilt(0.72, 0.76, -0.18);
+      const sh = at(0.16), S: V3 = [side * 0.16 + v * 0.02, 1.115 + sh * 0.28, 0.24];
+      const E: V3 = [S[0] + side * cos(a1) * 0.2, S[1] + sin(a1) * 0.21, S[2] + cos(a1) * 0.05];
+      const H: V3 = [E[0] + side * cos(a2) * 0.185, E[1] + sin(a2) * 0.2, E[2] + cos(a2) * 0.07];
+      return { h: H, e: [E[0] - (S[0] + H[0]) / 2, E[1] - (S[1] + H[1]) / 2, E[2] - (S[2] + H[2]) / 2 - 0.012] as V3, s: sh * 1.9, w: a2 - a3, g: [a3 - a4, a4 - a5, a5 - a6] as V3 };
     };
-    const R = arm(-1), L = arm(1), chest = w(5.6, 0.45), across = Math.min(1, max(-1, (pos - 5.6) / 5));
+    const L = arm(1), R = arm(-1), c = y(0) / 0.17, lag = -cos(o - 0.55);
     return make({
-      hip: [-across * 0.025, -0.045 + chest * 0.02, 0], hipR: [0.02, across * 0.06, across * 0.03], spine: [0.05 - chest * 0.13, across * 0.1, (L.sh - R.sh) * 0.09], head: [0.03 - chest * 0.08, across * 0.6, -across * 0.06],
+      hip: [-lag * 0.05, -0.06 + c * 0.03, c * 0.015], hipR: [0.03 + c * 0.03, lag * 0.1, lag * 0.05], spine: [0.05 - c * 0.12, lag * 0.14, (y(0.16) - y(-0.16)) * 0.55 - lag * 0.04], head: [0.03 - c * 0.07, -cos(o - 0.35) * 0.5, -lag * 0.09],
       hL: L.h, hR: R.h, eL: L.e, eR: R.e, sL: L.s, sR: R.s, wL: L.w, wR: R.w, gL: L.g, gR: R.g, fL: [0.22, 0.201, 0.22], fR: [-0.22, 0.201, 0.18], yL: 0.2, yR: -0.2,
     });
   },
@@ -138,7 +138,7 @@ export const poses: Record<string, PoseFn> = {
     const b = t * PI * 2 * 1.05, d = abs(sin(b)), s = sin(b * 0.5);
     return make({
       hip: [s * 0.03, -0.05 + d * 0.035, 0], hipR: [0, s * 0.1, 0], spine: [0.1 - d * 0.05, s * 0.08, 0.06], head: [0.16 - d * 0.26, s * 0.16 + 0.05, s * 0.06],
-      hR: [-0.32 + s * 0.03, 1.36 + d * 0.13, 0.32], eR: [-1, -0.4, 0.1], hL: [0.25 + sin(t * 6) * 0.03, 0.9, 0.53], eL: [1, 0, -0.3], fL: [0.22, 0.201, 0.22], fR: [-0.22, 0.201, 0.18], yL: 0.2, yR: -0.2,
+      hR: [-0.32 + s * 0.03, 1.36 + d * 0.13, 0.32], eR: [-1, -0.4, 0.1], hL: [0.37 + sin(t * 6) * 0.022, 0.965, 0.5 + cos(t * 6) * 0.012], eL: [1, 0.5, -0.3], wL: 0.12, gL: [0.12, 0.1, 0.05], fL: [0.22, 0.201, 0.22], fR: [-0.22, 0.201, 0.18], yL: 0.2, yR: -0.2,
     });
   },
 };

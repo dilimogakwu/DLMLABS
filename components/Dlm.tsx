@@ -1,11 +1,11 @@
 "use client";
 import * as THREE from "three";
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { DlmRig, poses, type Pose } from "./rig";
 import { useInkMaterial } from "./ink";
+import { useTick } from "./Stage";
 import { asset } from "@/lib/asset";
 
 const URL = asset("/models/dlm.glb");
@@ -55,7 +55,7 @@ export function Dlm({ action, tweak, onFrame, look = 1, ink = 2.4, still, ...pro
 
   useEffect(() => { const c = s.current; if (c.a !== action) { rig.unwind(); c.a = action; c.since = 0; } }, [action, rig]);
 
-  useFrame((_, dt) => {
+  useTick((_, dt) => {
     const c = s.current, d = Math.min(dt, 0.05);
     c.t += still ? 0 : d; c.since += still ? 0 : d;
     // Every move starts from its first beat.

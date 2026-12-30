@@ -1,9 +1,9 @@
 "use client";
 import * as THREE from "three";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useLoader } from "@react-three/fiber";
 import { Dlm } from "./Dlm";
-import { Stage, useStill } from "./Stage";
+import { Stage, useStill, useTick } from "./Stage";
 import { Box, Cyl, useInkMaterial } from "./ink";
 import type { DlmRig } from "./rig";
 import { asset } from "@/lib/asset";
@@ -26,7 +26,7 @@ function Desk() {
   const ink = useInkMaterial(2);
   const scr = useCanvasTexture(320, 240);
   const last = useRef(-1);
-  useFrame(({ clock }) => {
+  useTick(({ clock }) => {
     const n = Math.floor(clock.elapsedTime * 11) % (CODE_LEN + 40);
     if (n === last.current) return;
     last.current = n;
@@ -42,10 +42,10 @@ function Desk() {
   const beige = "#e6dcc3";
   return (
     <group>
-      <Box ink={ink} size={[0.62, 0.045, 1.06]} position={[0.86, 0.66, 0.02]} color="#ff5bb8" />
-      {[[0.62, -0.44], [1.1, -0.44], [0.62, 0.48], [1.1, 0.48]].map(([x, z]) => <Box key={`${x}${z}`} ink={ink} size={[0.045, 0.64, 0.045]} position={[x, 0.32, z]} color="#ff5bb8" />)}
+      <Box ink={ink} size={[0.84, 0.045, 1.06]} position={[0.97, 0.66, 0.02]} color="#ff5bb8" />
+      {[[0.62, -0.44], [1.32, -0.44], [0.62, 0.48], [1.32, 0.48]].map(([x, z]) => <Box key={`${x}${z}`} ink={ink} size={[0.045, 0.64, 0.045]} position={[x, 0.32, z]} color="#ff5bb8" />)}
       {/* desktop case with the monitor turned out so the screen reads */}
-      <group position={[0.92, 0.683, -0.1]} rotation-y={-0.72}>
+      <group position={[1.07, 0.683, -0.1]} rotation-y={-0.72}>
         <Box ink={ink} size={[0.5, 0.11, 0.4]} position={[0, 0.055, 0]} color={beige}>
           <Box ink={ink} size={[0.15, 0.016, 0.01]} position={[0.13, 0.015, 0.202]} color="#4a463d" />
           <Box ink={ink} size={[0.03, 0.02, 0.012]} position={[-0.19, -0.01, 0.202]} color="#d7ff1f" />
@@ -54,9 +54,9 @@ function Desk() {
         <Box ink={ink} size={[0.34, 0.28, 0.2]} r={0.04} position={[0, 0.31, -0.1]} color="#d3c8ac" />
         <mesh position={[0, 0.335, 0.172]}><planeGeometry args={[0.375, 0.28]} /><meshBasicMaterial map={scr.t} toneMapped={false} /></mesh>
       </group>
-      <Box ink={ink} size={[0.13, 0.028, 0.4]} position={[0.655, 0.697, 0.05]} color={beige} />
-      <Box ink={ink} size={[0.1, 0.006, 0.36]} position={[0.65, 0.713, 0.05]} color="#fffaf0" r={0.002} />
-      <Cyl ink={ink} r={0.036} h={0.085} position={[0.78, 0.725, 0.42]} color="#1b2cff" />
+      <Box ink={ink} size={[0.13, 0.028, 0.4]} position={[0.635, 0.697, 0.05]} color={beige} />
+      <Box ink={ink} size={[0.1, 0.006, 0.36]} position={[0.632, 0.713, 0.05]} color="#fffaf0" r={0.002} />
+      <Cyl ink={ink} r={0.036} h={0.085} position={[0.86, 0.725, 0.42]} color="#1b2cff" />
       {/* stool */}
       <Cyl ink={ink} r={0.2} h={0.05} position={[0.2, 0.37, 0]} color="#ffe600" />
       <Cyl ink={ink} r={0.035} h={0.33} position={[0.2, 0.18, 0]} color="#222" />
@@ -188,7 +188,7 @@ function Painter() {
   const yaw = 1.0, e = useEasel(yaw);
   const brush = useRef<THREE.Group>(null), pal = useRef<THREE.Group>(null), tip = useRef(new THREE.Vector3()), dt = useRef(0.016);
   const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3() }), []);
-  useFrame((_, d) => { dt.current = d; }, -1);
+  useTick((_, d) => { dt.current = d; }, -1);
   return (
     <>
       <Dlm action="paint" look={0.35} still={still} rotation={[0, yaw, 0]} position={[-0.2, 0, 0]}
@@ -226,7 +226,7 @@ function Decks() {
   disc.colorSpace = tag.colorSpace = THREE.SRGBColorSpace;
   const a = useRef<THREE.Group>(null), b = useRef<THREE.Group>(null);
   const leds = useRef<THREE.MeshBasicMaterial[]>([]);
-  useFrame(({ clock }) => {
+  useTick(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime;
     if (a.current) a.current.rotation.y = -t * 2.4 + Math.sin(t * 6) * 0.5;
     if (b.current) b.current.rotation.y = -t * 3.2;
@@ -265,7 +265,7 @@ function Decks() {
 export function SoftwareScene({ className }: { className?: string }) {
   const still = useStill();
   return (
-    <Stage className={className} label="DLM! coding at an old school desktop computer" cam={{ from: [0.9, 2.65, 5.4], at: [0.5, 0.66, 0], fov: 19.5 }} sun={[1.7, 5, 1.9]}>
+    <Stage className={className} label="DLM! coding at an old school desktop computer" cam={{ from: [0.9, 2.65, 5.4], at: [0.58, 0.66, 0], fov: 20.5 }} sun={[1.7, 5, 1.9]}>
       <Dlm action="sit" look={0.3} still={still} rotation={[0, Math.PI / 2, 0]} position={[-0.02, 0, 0.04]} />
       <Desk />
     </Stage>

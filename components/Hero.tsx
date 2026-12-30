@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Stage, useStill } from "./Stage";
 import { Dlm } from "./Dlm";
 
-const MOVES = [["salsa", "Salsa"], ["moonwalk", "Moonwalk"], ["twirl", "Twirl"], ["dance", "Two-step"], ["hype", "Hype"], ["armwave", "Arm wave"]] as const;
-const SHOW: [string, number][] = [["salsa", 6400], ["moonwalk", 5260], ["idle", 2200], ["twirl", 4200], ["salsa", 6400], ["hype", 3600], ["dance", 4000], ["armwave", 5800]];
+const MOVES = [["salsa", "Salsa"], ["moonwalk", "Moonwalk"], ["twirl", "Twirl"], ["dance", "Two-step"], ["hype", "Hype"], ["armwave", "Arm wave"], ["wave", "Wave"]] as const;
+const SHOW: [string, number][] = [["salsa", 6400], ["moonwalk", 5260], ["idle", 2200], ["twirl", 4200], ["salsa", 6400], ["hype", 3600], ["dance", 4000], ["armwave", 7800], ["wave", 3000]];
 
 export function Hero() {
   const still = useStill();

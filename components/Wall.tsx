@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { projects, type Project } from "@/lib/projects";
 import { asset, poster } from "@/lib/asset";
 import { Clip } from "./Clip";
-import { GyroButton } from "./Tilt";
+import { GyroButton, tiltRef } from "./Tilt";
 import { Sheet } from "./Sheet";
 
 const TAGS = ["#ff2f92", "#d7ff1f", "#ffe600", "#5cc8ff"];
@@ -20,9 +20,9 @@ function Poster({ p, i, open }: { p: Project; i: number; open: () => void }) {
   const leave = (e: React.PointerEvent<HTMLButtonElement>) => { e.currentTarget.style.setProperty("--hx", "0"); e.currentTarget.style.setProperty("--hy", "0"); };
   const long = (l: string[]) => (Math.max(...l.map((s) => s.length)) > 8 ? " long" : "");
   return (
-    <button className="poster" onClick={open} onPointerMove={move} onPointerLeave={leave} aria-label={`${p.title}, ${p.category}`} style={{ "--tag": TAGS[i % TAGS.length] } as React.CSSProperties}>
+    <button ref={tiltRef} className="poster" onClick={open} onPointerMove={move} onPointerLeave={leave} aria-label={`${p.title}, ${p.category}`} style={{ "--tag": TAGS[i % TAGS.length] } as React.CSSProperties}>
       <span className="p" style={{ display: "block" }}>
-        <span className="m"><Clip file={p.file} type={p.type} /></span>
+        <span className="m"><Clip file={p.file} type={p.type} wait={450 + (i % 6) * 120} /></span>
         <span className="oval">@dlmlabs</span><span className="oval o2">@dlmlabs</span>
         <span className={"cut t" + long(p.top)}>{p.top.map((l) => <b key={l}>{l}</b>)}</span>
         <span className={"cut b" + long(p.bottom)}>{p.bottom.map((l) => <b key={l}>{l}</b>)}</span>

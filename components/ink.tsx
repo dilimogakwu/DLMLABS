@@ -37,8 +37,11 @@ const ramp = (() => {
 
 type P = { color?: string; map?: THREE.Texture | null; ink: THREE.Material; position?: [number, number, number]; rotation?: [number, number, number]; children?: React.ReactNode };
 
+const boxes = new Map<string, RoundedBoxGeometry>();
+const boxFor = (s: [number, number, number], r: number) => { const k = `${s}|${r}`; let g = boxes.get(k); if (!g) boxes.set(k, (g = new RoundedBoxGeometry(s[0], s[1], s[2], 2, Math.min(r, ...s.map((v) => v / 2.05))))); return g; };
+
 export function Box({ size, r = 0.012, color = "#fff", ink, children, ...p }: P & { size: [number, number, number]; r?: number }) {
-  const g = useMemo(() => new RoundedBoxGeometry(size[0], size[1], size[2], 2, Math.min(r, ...size.map((s) => s / 2.05))), [size[0], size[1], size[2], r]);
+  const g = boxFor(size, r);
   return (
     <group {...p}>
       <mesh geometry={g} castShadow><meshToonMaterial color={color} gradientMap={ramp} /></mesh>

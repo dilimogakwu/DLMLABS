@@ -1,19 +1,6 @@
 "use client";
-import * as THREE from "three";
-import { Component, Suspense, useEffect, useRef, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-
-export function useInView<T extends HTMLElement>(margin = "120px") {
-  const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
-  const [inView, setIn] = useState(false);
-  useEffect(() => {
-    const o = new IntersectionObserver(([e]) => { setIn(e.isIntersecting); if (e.isIntersecting) setSeen(true); }, { rootMargin: margin });
-    if (ref.current) o.observe(ref.current);
-    return () => o.disconnect();
-  }, [margin]);
-  return { ref, inView, seen };
-}
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useFrame, type RenderCallback } from "@react-three/fiber";
 
 export function useStill() {
   const [still, set] = useState(false);
@@ -22,37 +9,37 @@ export function useStill() {
 }
 
 export type Cam = { from: [number, number, number]; at: [number, number, number]; fov: number };
+export type Entry = {
+  id: number; canvas: HTMLCanvasElement | null; w: number; h: number; live: boolean; ready: boolean;
+  cam: Cam; sun: [number, number, number]; shadow: number; children: React.ReactNode;
+};
 
-function Aim({ from, at, fov }: Cam) {
-  const { camera, size, invalidate } = useThree();
-  useEffect(() => {
-    const c = camera as THREE.PerspectiveCamera;
-    c.position.set(...from); c.fov = fov; c.near = 0.5; c.far = 30; c.lookAt(...at); c.updateProjectionMatrix(); invalidate();
-  }, [camera, size, invalidate, fov, ...from, ...at]);
-  return null;
+/** Stages on the current page, drawn by the one renderer in <Studio>. */
+export const stages = {
+  list: [] as Entry[], subs: new Set<() => void>(), next: 1,
+  set(list: Entry[]) { this.list = list; this.subs.forEach((f) => f()); },
+  touch() { this.set([...this.list]); },
+};
+export const StageContext = createContext<{ live: boolean }>({ live: true });
+/** useFrame that rests while its stage is off screen. */
+export function useTick(fn: RenderCallback, priority = 0) {
+  const s = useContext(StageContext);
+  useFrame((a, b, c) => { if (s.live) fn(a, b, c); }, priority);
 }
 
-/** If WebGL or the model fails, leave the space empty instead of losing the page. */
-class Guard extends Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? null : this.props.children; }
-}
-
-/** One transparent canvas that only mounts near the viewport and stops drawing when it leaves. */
+/** A spot on the page for a 3D scene. It is a plain 2D canvas the shared renderer copies into. */
 export function Stage({ cam, sun = [2.6, 3.2, 1.2], shadow = 1, className, children, label }: { cam: Cam; sun?: [number, number, number]; shadow?: number; className?: string; children: React.ReactNode; label: string }) {
-  const { ref, inView, seen } = useInView<HTMLDivElement>();
-  return (
-    <div ref={ref} className={className} role="img" aria-label={label}>
-      {seen && (
-        <Guard><Canvas flat dpr={[1, 1.75]} shadows={{ type: THREE.PCFShadowMap }} frameloop={inView ? "always" : "never"} gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }} style={{ pointerEvents: "none" }}>
-          <Aim {...cam} />
-          <ambientLight intensity={1.5} />
-          <directionalLight position={sun} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={2.4} shadow-camera-bottom={-2} shadow-camera-near={0.1} shadow-camera-far={9} shadow-bias={-0.0006} />
-          <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[14, 14]} /><shadowMaterial color="#000" opacity={shadow} toneMapped={false} /></mesh>
-          <Suspense fallback={null}>{children}</Suspense>
-        </Canvas></Guard>
-      )}
-    </div>
-  );
+  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), entry = useRef<Entry>(null);
+  useEffect(() => {
+    const e: Entry = (entry.current = { id: stages.next++, canvas: canvas.current, w: 0, h: 0, live: false, ready: false, cam, sun, shadow, children });
+    let added = false;
+    const ro = new ResizeObserver(([r]) => { e.w = Math.round(r.contentRect.width); e.h = Math.round(r.contentRect.height); if (added) stages.touch(); });
+    const io = new IntersectionObserver(([r]) => { e.live = r.isIntersecting; if (e.live && !added) { added = true; stages.set([...stages.list, e]); } else if (added) stages.touch(); }, { rootMargin: "120px" });
+    ro.observe(box.current!); io.observe(box.current!);
+    return () => { ro.disconnect(); io.disconnect(); e.live = false; stages.set(stages.list.filter((x) => x !== e)); };
+    // The entry is created once; later prop changes are copied in below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { const e = entry.current!; if (e.children === children) return; Object.assign(e, { cam, sun, shadow, children }); if (stages.list.includes(e)) stages.touch(); });
+  return <div ref={box} className={className} role="img" aria-label={label}><canvas ref={canvas} style={{ width: "100%", height: "100%", display: "block", pointerEvents: "none" }} /></div>;
 }

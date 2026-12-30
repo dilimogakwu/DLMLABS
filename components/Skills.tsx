@@ -1,6 +1,6 @@
 "use client";
-import { Fragment, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValue } from "motion/react";
 import { skills } from "@/lib/skills";
 import { projectById } from "@/lib/projects";
 import { asset } from "@/lib/asset";
@@ -8,14 +8,16 @@ import { Clip } from "./Clip";
 import { useStill } from "./Stage";
 
 export function Skills() {
-  const still = useStill();
   const box = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState<number | null>(null);
-  const [at, setAt] = useState({ x: 0, y: 0 });
-  const place = (x: number, y: number) => setAt({ x: Math.max(12, Math.min(x + 22, innerWidth - 292)), y: Math.max(12, Math.min(y + 22, innerHeight - 360)) });
+  // Follows the cursor without re-rendering the words.
+  const x = useMotionValue(0), y = useMotionValue(0);
+  const place = (px: number, py: number) => { x.set(Math.max(12, Math.min(px + 22, innerWidth - 292))); y.set(Math.max(12, Math.min(py + 22, innerHeight - 360))); };
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); o.disconnect(); } }, { threshold: 0.15 }); o.observe(box.current!); return () => o.disconnect(); }, []);
   const p = on == null ? null : projectById(skills[on].work!);
   return (
-    <div className="skills" ref={box}>
+    <div className={shown ? "skills in" : "skills"} ref={box}>
       {skills.map((s, i) => (
         <Fragment key={s.text}><span className="skw">
           <button className={`skill${s.serif ? " serif" : ""}${on === i ? " on" : ""}`} aria-label={s.text}
@@ -25,13 +27,7 @@ export function Skills() {
             onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { const r = e.currentTarget.getBoundingClientRect(); place(r.left, r.bottom); setOn(i); } }}
             onBlur={() => setOn(null)}
             onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); if (matchMedia("(pointer: coarse)").matches) { place(r.left, r.bottom); setOn(on === i ? null : i); } }}>
-            <motion.span aria-hidden style={{ display: "inline-block" }} initial={still ? false : "off"} whileInView="on" viewport={{ once: true }} transition={{ staggerChildren: 0.022, delayChildren: i * 0.09 }}>
-              {[...s.text].map((c, k) => (
-                <motion.span key={k} style={{ display: "inline-block" }} variants={{ off: { opacity: 0, y: "0.7em", rotate: s.serif ? 14 : -10 }, on: { opacity: 1, y: 0, rotate: 0, transition: { type: "spring", stiffness: 420, damping: 24 } } }}>
-                  <span className="ch" style={{ "--i": k } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</span>
-                </motion.span>
-              ))}
-            </motion.span>
+            <span aria-hidden className="word" style={{ "--n": i } as React.CSSProperties}>{[...s.text].map((c, k) => <span key={k} className="ch" style={{ "--i": k } as React.CSSProperties}>{c === " " ? "\u00a0" : c}</span>)}</span>
           </button>
           {i < skills.length - 1 ? "," : "."}</span>{" "}
         </Fragment>
@@ -42,8 +38,8 @@ export function Skills() {
       <Snip w="12%" l="68%" t="80%" r={-9} box={box} d={1.3}><img src={asset("/art/pinky.webp")} alt="Pink character sticker" /></Snip>
       <AnimatePresence>
         {p && (
-          <motion.div className="peek" key={p.id} style={{ x: at.x, y: at.y }} initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.18 }}>
-            <Clip file={p.file} type={p.type} /><span>{p.title}</span>
+          <motion.div className="peek" key={p.id} style={{ x, y }} initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.18 }}>
+            <Clip file={p.file} type={p.type} wait={120} /><span>{p.title}</span>
           </motion.div>
         )}
       </AnimatePresence>

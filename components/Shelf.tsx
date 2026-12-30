@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { apps, games, type App, type Game } from "@/lib/software";
 import { asset } from "@/lib/asset";
+import { tiltRef } from "./Tilt";
 import { Sheet } from "./Sheet";
 
 type Css = React.CSSProperties;
@@ -31,7 +32,7 @@ function Case({ g, tilt = true }: { g: Game; tilt?: boolean }) {
       <div className="side">{g.title}</div>
       <div className="front">
         <div className="hinge" />
-        <div className="art"><img src={asset(`/games/${g.art}.webp`)} alt="" loading="lazy" />{g.caption && <span className="cap">{g.title}</span>}</div>
+        <div className="art"><img src={asset(`/games/${g.art}.webp`)} alt="" loading="lazy" decoding="async" />{g.caption && <span className="cap">{g.title}</span>}</div>
         <div className="gloss" />
       </div>
     </div>
@@ -46,14 +47,14 @@ export function Shelf() {
     <>
       <h2 className="sr">Software</h2>
       <div className="shelf">
-        {apps.map((a) => <button className="item" key={a.id} onClick={() => setApp(a)}><Floppy a={a} /><span className="name">{a.title}<small>{a.kind}</small></span></button>)}
+        {apps.map((a) => <button ref={tiltRef} className="item" key={a.id} onClick={() => setApp(a)}><Floppy a={a} /><span className="name">{a.title}<small>{a.kind}</small></span></button>)}
       </div>
       <h2 className="sr">Games</h2>
       <div className="shelf">
-        {games.map((g) => <button className="item" key={g.id} onClick={() => setGame(g)}><Case g={g} /><span className="name">{g.title}<small>{g.kind}</small></span></button>)}
+        {games.map((g) => <button ref={tiltRef} className="item" key={g.id} onClick={() => setGame(g)}><Case g={g} /><span className="name">{g.title}<small>{g.kind}</small></span></button>)}
       </div>
       <Sheet open={!!cur} label={cur?.title ?? ""} onClose={() => { setApp(null); setGame(null); }}>
-        <div className="show">
+        <div className="show" ref={tiltRef}>
           {app && <Floppy a={app} />}
           {game && (
             <div className="open">
